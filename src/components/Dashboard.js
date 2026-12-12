@@ -99,7 +99,7 @@ function EmptyJournal() {
   </section>;
 }
 
-export default function Dashboard({ user, entries: sessionEntries, onSave }) {
+export default function Dashboard({ user, entries: sessionEntries, onSave, onReadings }) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
   const { entries, loading, error, hasMore, loadMore } = useMealHistory(user?.id, sessionEntries);
@@ -122,7 +122,7 @@ export default function Dashboard({ user, entries: sessionEntries, onSave }) {
       Could not load saved meals. <button className="plain" onClick={loadMore}>Retry history</button>
     </div>}
     {latest ? (
-      <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} />
+      <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} onReadings={onReadings} />
     ) : <>
       <section className="hero">
         <img src={bowl} alt="" />

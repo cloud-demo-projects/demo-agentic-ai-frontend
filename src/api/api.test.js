@@ -1,3 +1,4 @@
+import { getReadings, saveReading } from "./glucoseApi";
 import { getFoodPatterns } from "./foodApi";
 import apiClient from "./apiClient";
 import { getUsers, registerUser } from "./userApi";
@@ -83,4 +84,14 @@ test("loads scoped food patterns and rejects a different profile", async () => {
   expect(request().url).toBe("/users/u/food-patterns");
   respond({userId:"different",foods:[]});
   await expect(getFoodPatterns("u")).rejects.toMatchObject({code:"INVALID_RESPONSE"});
+});
+
+test("uses scoped glucose endpoints and checks profile identity", async () => {
+  respond({userId:"other",readings:[]});
+  await expect(getReadings("u",{mealId:"meal", offset:0})).rejects.toMatchObject({code:"INVALID_RESPONSE"});
+  expect(request().url).toBe("/users/u/glucose-readings");
+  expect(request().params.mealId).toBe("meal");
+  respond({id:"reading"});
+  await saveReading("u",{value:110,unit:"mg/dL"});
+  expect(adapter.mock.calls[1][0].method).toBe("post");
 });

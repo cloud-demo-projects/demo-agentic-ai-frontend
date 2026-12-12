@@ -70,7 +70,7 @@ function Guidance({ entry }) {
   </section>;
 }
 
-export default function MealReview({ entries, onLog, mealMessage }) {
+export default function MealReview({ entries, onLog, mealMessage, onReadings }) {
   const [selectedId, setSelectedId] = useState(entries[0].mealId);
   const current = entries.find(entry => entry.mealId === selectedId) || entries[0];
   const complete = current.status === "completed";
@@ -90,6 +90,7 @@ export default function MealReview({ entries, onLog, mealMessage }) {
     <div key={current.mealId} aria-live="polite">
       <p role="status" className="saved"><i className={complete ? "bi bi-check-circle" : "bi bi-info-circle"} /> {mealMessage(current)}</p>
       <h2 className="meal-description">{current.meal}</h2>
+      {onReadings && <button className="plain" onClick={() => onReadings(current)}><i className="bi bi-droplet" /> Glucose readings for this meal →</button>}
       <div className="panels">
         <Nutrition analysis={current.analysis} />
         <Guidance entry={current} />

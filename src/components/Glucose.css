@@ -1,0 +1,17 @@
+.reading-grid {display:grid;grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);gap:22px;align-items:start;margin-top:22px;}
+.glucose .meal-link {background:#e5efdf;border-radius:14px;padding:18px;overflow-wrap:anywhere;}
+.meal-link strong {display:block;margin-bottom:4px;}
+.glucose label {display:block;font-size:14px;font-weight:600;min-width:0;}
+.glucose input,.glucose select {margin-top:5px;min-height:44px;min-width:0;}
+.reading-form fieldset {display:grid;grid-template-columns:100%;gap:17px;margin-top:20px;}
+.reading-pair {display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;}
+.reading-controls,.readings li {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.reading-controls {margin-block:20px;align-items:end;}
+.readings {margin:0;padding:0;list-style:none;}
+.readings li {border-top:1px solid var(--line);padding:16px 0;}
+.readings small {display:block;}
+.readings li>strong {background:#e9f4e3;padding:8px 12px;border-radius:12px;}
+@media(max-width:850px) {
+  .reading-grid {grid-template-columns:100%;}
+  .glucose .page-title {flex-direction:column;}
+}

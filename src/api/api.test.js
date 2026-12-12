@@ -1,3 +1,4 @@
+import { getFoodPatterns } from "./foodApi";
 import apiClient from "./apiClient";
 import { getUsers, registerUser } from "./userApi";
 import { getMealHistory, logMeal } from "./mealApi";
@@ -74,4 +75,12 @@ test("loads a dated page for the requested profile", async () => {
 test("rejects meals belonging to another profile", async () => {
   respond({ meals: [{ mealId: "m", userId: "other" }], hasMore: false });
   await expect(getMealHistory("u")).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+});
+
+test("loads scoped food patterns and rejects a different profile", async () => {
+  respond({userId:"u",foods:[]});
+  await expect(getFoodPatterns("u")).resolves.toEqual([]);
+  expect(request().url).toBe("/users/u/food-patterns");
+  respond({userId:"different",foods:[]});
+  await expect(getFoodPatterns("u")).rejects.toMatchObject({code:"INVALID_RESPONSE"});
 });

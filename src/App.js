@@ -2,13 +2,14 @@ import { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import UserPicker from "./components/UserPicker";
+import FoodDashboard from "./components/FoodDashboard";
 import Dashboard from "./components/Dashboard";
 import GoalInput from "./components/GoalInput";
 import PhotoUpload from "./components/PhotoUpload";
 import ResultPanel from "./components/ResultPanel";
 import "./App.css";
 
-const pages = ["Overview", "Trends", "Tools"];
+const pages = ["Overview", "Foods", "Trends", "Tools"];
 
 function LegacyTool({ Form }) {
   const [result, setResult] = useState(null);
@@ -41,7 +42,7 @@ export default function App() {
       </div>
     </header>
     <main className="frame" key={user?.id || "guest"}>
-      {page === "Tools" ? <>
+      {page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <>
         <h1>Tools</h1>
         <p>Meal planning and photo analysis require the original Health Strategist service.</p>
         <div className="panels"><LegacyTool Form={GoalInput} /><LegacyTool Form={PhotoUpload} /></div>

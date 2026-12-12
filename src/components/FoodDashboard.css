@@ -1,0 +1,33 @@
+.food-dashboard > p { max-width:76ch; color:var(--muted); line-height:1.6; }
+.food-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:24px 0; }
+.food-summary > div { background:#e6f0df; padding:22px; border-radius:18px; }
+.food-summary > div:first-child { background:var(--green); color:white; }
+.food-summary > div:last-child { background:#fff1d6; }
+.food-summary dt { font-weight:550; }
+.food-summary dd { font-size:32px; font-weight:700; margin:6px 0 0; }
+.food-controls { display:flex; flex-wrap:wrap; gap:18px; align-items:end; }
+.food-controls label { font-weight:600; font-size:14px; }
+.food-controls label:first-child { flex:1 1 200px; }
+.food-controls .form-control,.food-controls .form-select { margin-top:6px; }
+.food-toggle { display:flex; align-items:center; gap:9px; cursor:pointer; padding:9px 0; }
+.food-toggle input { width:18px; height:18px; accent-color:var(--green); }
+.food-dashboard .food-count { font-size:14px; margin:20px 0 10px; }
+.food-scores { padding:0; margin:0; list-style:none; }
+.food-scores li { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; padding:18px 0; border-top:1px solid var(--line); }
+.food-scores small { display:block; margin-top:3px; }
+.food-gauge { display:flex; align-items:center; gap:18px; font-variant-numeric:tabular-nums; }
+.food-gauge > div { flex:1; position:relative; height:9px; border-radius:10px; background:linear-gradient(90deg,#81ceaa,#f8da85,#f29a73); }
+.food-gauge span { position:absolute; width:15px; height:15px; top:-3px; transform:translateX(-50%); background:white; border:3px solid var(--ink); border-radius:50%; }
+.food-gauge strong { min-width:70px; text-align:right; }
+.food-dashboard .blank { padding:38px 16px; }
+@media(max-width:720px) {
+  .food-summary { gap:7px; }
+  .food-summary > div { display:flex; flex-direction:column; justify-content:space-between; padding:12px 9px; }
+  .food-summary dt { font-size:13px; }
+  .food-summary dd { font-size:25px; }
+  .food-controls { gap:12px; }
+  .food-controls label { width:100%; min-width:0; }
+  .food-scores li { grid-template-columns:100%; gap:9px; }
+  .food-gauge { padding-left:7px; }
+  .food-dashboard .page-title { flex-direction:column; }
+}

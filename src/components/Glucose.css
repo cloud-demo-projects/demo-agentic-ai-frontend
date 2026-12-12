@@ -9,7 +9,7 @@
 .reading-controls {margin-block:20px;align-items:end;}
 .readings {margin:0;padding:0;list-style:none;}
 .readings li {border-top:1px solid var(--line);padding:16px 0;}
-.readings small {display:block;}
+.readings small {display:block;overflow-wrap:anywhere;}
 .readings li>strong {background:#e9f4e3;padding:8px 12px;border-radius:12px;}
 @media(max-width:850px) {
   .reading-grid {grid-template-columns:100%;}

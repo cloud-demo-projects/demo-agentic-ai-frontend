@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getReadings, saveReading } from "../api/glucoseApi";
 import Glucose from "./Glucose";
+import { getMealHistory } from "../api/mealApi";
 
+jest.mock("../api/mealApi");
 jest.mock("../api/glucoseApi");
 const user = { id:"user", display_name:"Alex" };
 const meal = { mealId:"meal", type:"Lunch", meal:"Rice" };
@@ -9,6 +11,7 @@ const row = { id:"r", mealId:"meal", value:99, unit:"mg/dL", context:"post-meal"
 
 beforeEach(() => {
   jest.resetAllMocks();
+  getMealHistory.mockResolvedValue({ meals:[meal], hasMore:false });
   getReadings.mockResolvedValue({readings:[], hasMore:false});
 });
 
@@ -30,7 +33,27 @@ test.each(["5.5", "5,5"])("linked mmol/L entry %s converts display units", async
   expect(getReadings).toHaveBeenCalledWith("user",expect.objectContaining({mealId:"meal"}));
 });
 
+test("optionally links a reading to an older meal and clears the link after saving", async () => {
+  getMealHistory.mockResolvedValueOnce({meals:[{...meal, mealId:"new", meal:"Soup"}], hasMore:true});
+  saveReading.mockResolvedValue({...row, context:"pre-meal"});
+  render(<Glucose user={user} />);
+  const picker = screen.getByLabelText(/Link to meal/);
+  expect(picker).toHaveValue("");
+  fireEvent.click(await screen.findByText("Load older meals"));
+  await screen.findByRole("option", {name:/Rice/});
+  fireEvent.change(picker,{target:{value:"meal"}});
+  expect(screen.queryByRole("option",{name:"Fasting"})).toBeNull();
+  fireEvent.change(screen.getByLabelText("Context"),{target:{value:"pre-meal"}});
+  fireEvent.change(screen.getByLabelText("Glucose value"),{target:{value:"99"}});
+  fireEvent.click(screen.getByText("Save reading"));
+  await screen.findByText("Reading saved.");
+  expect(saveReading).toHaveBeenCalledWith(user.id,expect.objectContaining({mealId:"meal",context:"pre-meal"}));
+  expect(picker).toHaveValue("");
+  expect(screen.getByLabelText("Context")).toHaveValue("other");
+});
+
 test("clears the value on a unit change and handles a failed standalone save", async () => {
+  getMealHistory.mockRejectedValue(new Error("offline"));
   render(<Glucose user={user} />);
   await screen.findByText(/No readings saved/);
   const input = screen.getByLabelText("Glucose value");

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getReadings, saveReading } from "../api/glucoseApi";
+import useMealHistory from "./useMealHistory";
 import "./Glucose.css";
 
 const contexts = {
@@ -15,7 +16,8 @@ function display(value, unit) {
   return number.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
-function ReadingForm({ user, meal, onSaved }) {
+function ReadingForm({ user, meal, history, onSaved, onOverview }) {
+  const [linkedId, setLinkedId] = useState(meal?.mealId || "");
   const [unit, setUnit] = useState("mg/dL");
   const [value, setValue] = useState("");
   const [context, setContext] = useState(meal ? "post-meal" : "other");
@@ -42,11 +44,15 @@ function ReadingForm({ user, meal, onSaved }) {
     setSaving(true);
     try {
       const row = await saveReading(user.id, {
-        value: numeric, unit, context, recordedAt: date.toISOString(), mealId: meal?.mealId || null
+        value: numeric, unit, context, recordedAt: date.toISOString(), mealId: linkedId || null
       });
       onSaved(row, unit);
       setMessage("Reading saved.");
       setValue("");
+      if (!meal && linkedId) {
+        setLinkedId("");
+        setContext("other");
+      }
       setTime(localTime(new Date()));
     } catch (err) {
       setError(err.status >= 400 && err.status < 500 ? err.message :
@@ -72,9 +78,28 @@ function ReadingForm({ user, meal, onSaved }) {
           }}><option>mg/dL</option><option>mmol/L</option></select>
         </label>
       </div>
+      {!meal && <div>
+        <label>Link to meal (optional)
+          <select className="form-select" value={linkedId} onChange={event => {
+            const id = event.target.value;
+            setLinkedId(id);
+            if (id && !context.endsWith("-meal")) setContext("post-meal");
+          }}>
+            <option value="">No linked meal</option>
+            {history.entries.map(entry => <option key={entry.mealId} value={entry.mealId}>
+              {entry.type} · {entry.timestamp && new Date(entry.timestamp).toLocaleString(undefined,
+                {dateStyle:"medium", timeStyle:"short"})} · {entry.meal}
+            </option>)}
+          </select>
+        </label>
+        {history.loading ? <small>Loading meals…</small> : history.error ?
+          <small>Couldn’t load meals. <button type="button" className="plain" onClick={history.loadMore}>Retry</button></small> :
+          history.hasMore ? <button type="button" className="plain" onClick={history.loadMore}>Load older meals</button> :
+          !history.entries.length && <small>No meals yet. <button type="button" className="plain" onClick={onOverview}>Open meal journal</button></small>}
+      </div>}
       <label>Context
         <select className="form-select" value={context} onChange={event => setContext(event.target.value)}>
-          {Object.entries(contexts).filter(([key]) => !meal || key.endsWith("-meal"))
+          {Object.entries(contexts).filter(([key]) => !linkedId || key.endsWith("-meal"))
             .map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
@@ -98,6 +123,8 @@ export default function Glucose({ user, meal, onAll, onOverview }) {
   const pending = useRef(null);
   const userId = user?.id;
   const mealId = meal?.mealId;
+  const history = useMealHistory(meal ? null : userId, []);
+  const descriptions = new Map(history.entries.map(entry => [entry.mealId, entry.meal]));
 
   async function load(id, link, offset) {
     pending.current?.abort();
@@ -135,10 +162,9 @@ export default function Glucose({ user, meal, onAll, onOverview }) {
     </div>
     {!user ? <p className="panel">Select a profile above to view or record readings.</p> : <>
       <p>Manual measurements are stored separately from AI estimates. Anyone with access to this demo can select a profile and see its readings. Use test data only.</p>
-      {meal ? <div className="meal-link"><strong>Linked meal · {meal.type}</strong> {meal.meal}</div> :
-        <p>For a linked reading, select a meal in the <button className="plain" onClick={onOverview}>meal journal →</button></p>}
+      {meal && <div className="meal-link"><strong>Linked meal · {meal.type}</strong> {meal.meal}</div>}
       <div className="reading-grid">
-        <ReadingForm user={user} meal={meal} onSaved={saved} />
+        <ReadingForm user={user} meal={meal} history={history} onSaved={saved} onOverview={onOverview} />
         <section className="panel">
           <h2><i className="bi bi-clock-history" /> {meal ? "Readings for this meal" : "Reading history"}</h2>
           <div className="reading-controls">
@@ -156,7 +182,7 @@ export default function Glucose({ user, meal, onAll, onOverview }) {
             {rows.map(row => <li key={row.id}>
               <div><strong>{contexts[row.context] || "Other"}</strong>
                 <small>{new Date(row.recordedAt).toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short"})}
-                  {row.mealId && !meal && " · Linked to meal"}</small></div>
+                  {row.mealId && !meal && " · " + (descriptions.get(row.mealId) || "Linked to meal")}</small></div>
               <strong>{display(row.value, unit)} {unit}</strong>
             </li>)}
           </ul>

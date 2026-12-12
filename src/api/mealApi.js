@@ -40,3 +40,14 @@ export async function analyzePhoto(file, { signal } = {}) {
   }
   return result;
 }
+
+export async function suggestMeal(userId, request, signal) {
+  const data = await apiClient.post("/users/" + encodeURIComponent(userId) + "/meal-suggestions",
+    { request: request.trim() }, { signal });
+  const idea = data.suggestion;
+  if (data.userId !== userId || !["Breakfast", "Lunch", "Dinner", "Snack"].includes(idea?.mealType) ||
+      ![idea.meal, idea.reason, idea.preparation].every(value => typeof value === "string" && value.trim())) {
+    throw new ApiError("Unexpected meal suggestion.", 200, "INVALID_RESPONSE");
+  }
+  return data;
+}

@@ -6,32 +6,10 @@ import Glucose from "./components/Glucose";
 import Trends from "./components/Trends";
 import FoodDashboard from "./components/FoodDashboard";
 import Dashboard from "./components/Dashboard";
-import GoalInput from "./components/GoalInput";
-import ResultPanel from "./components/ResultPanel";
+import MealPlanner from "./components/MealPlanner";
 import "./App.css";
 
 const pages = ["Overview", "Foods", "Trends", "Glucose", "Tools"];
-
-function LegacyTool({ Form }) {
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
-  return <div>
-    <Form setResult={setResult} setLoading={setLoading} />
-    <ResultPanel result={result} loading={loading} />
-  </div>;
-}
-
-function Tools() {
-  return <>
-    <h1>Tools</h1>
-    <div className="panels">
-      <div>
-        <p>Meal planning requires the original Health Strategist service.</p>
-        <LegacyTool Form={GoalInput} />
-      </div>
-    </div>
-  </>;
-}
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -72,7 +50,7 @@ export default function App() {
       {page === "Glucose" ? <Glucose key={meal?.mealId || "all"} user={user} meal={meal}
         onAll={() => navigate("Glucose")} onOverview={() => navigate("Overview")} /> :
         page === "Trends" ? <Trends user={user} onOverview={() => setPage("Overview")} /> :
-        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <Tools /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
+        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <MealPlanner user={user} /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
     </main>
   </>;
 }

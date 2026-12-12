@@ -110,7 +110,7 @@ test("shows the trends empty state and shows only meal planning in Tools", async
   fireEvent.click(screen.getByText("Trends"));
   expect(screen.getByText(/Select a profile above to see meal trends/)).toBeInTheDocument();
   fireEvent.click(screen.getByText("Tools"));
-  expect(screen.getByText("Generate Plan")).toBeInTheDocument();
+  expect(screen.getByText("Meal planner")).toBeInTheDocument();
   expect(screen.queryByText("Analyze Photo")).not.toBeInTheDocument();
 });
 

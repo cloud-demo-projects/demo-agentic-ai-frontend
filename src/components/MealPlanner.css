@@ -1,0 +1,11 @@
+.planner {align-items:start;}
+.planner label {display:block;font-weight:600;margin:16px 0 8px;}
+.planner .form-control,.planner .form-select {margin-top:5px;}
+.planner small,.ideas strong {display:block;}
+.planner button[aria-pressed] {border-radius:16px;padding:6px 12px;background:#edf3e9;margin:4px;}
+.planner button[aria-pressed=true] {background:var(--green);color:white;}
+.planner button:disabled {opacity:.55;}
+.ideas {max-height:380px;overflow:auto;}
+.ideas article {padding:12px 0;border-top:1px solid var(--line);}
+.suggestion {background:#edf5e6;border-radius:16px;margin-top:18px;padding:18px;}
+.suggestion h3 {font-size:20px;margin:10px 0;}

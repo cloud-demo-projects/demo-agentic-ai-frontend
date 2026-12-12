@@ -1,38 +1,61 @@
-import React, { useState } from "react";
-import { generateMealPlan } from "../api/legacyApi";
+import { useEffect, useRef, useState } from "react";
+import { suggestMeal } from "../api/mealApi";
 
-const GoalInput = ({ setResult, setLoading }) => {
-  const [goal, setGoal] = useState("");
+export default function GoalInput({ user }) {
+  const [request, setRequest] = useState("");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(null);
+  useEffect(() => () => pending.current?.abort(), []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!goal) return;
-    setLoading(true);
+  async function submit(event) {
+    event.preventDefault();
+    if (!request.trim() || busy) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setError("");
+    setResult(null);
     try {
-      const data = await generateMealPlan(goal);
-      setResult(data);
+      const data = await suggestMeal(user.id, request, controller.signal);
+      if (!controller.signal.aborted) setResult(data);
     } catch (err) {
-      setResult({ error: "Request failed: " + err.message });
+      if (!controller.signal.aborted) setError(err.message || "Try again.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setBusy(false);
     }
-  };
+  }
 
-  return (
-    <div className="card p-3 mt-3">
-      <h5>Enter Your Health Goal</h5>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          className="form-control"
-          placeholder="e.g. anti-inflammatory meal for prediabetes"
-          value={goal}
-          onChange={(e) => setGoal(e.target.value)}
-        />
-        <button className="btn btn-primary mt-2">Generate Plan</button>
-      </form>
-    </div>
-  );
-};
-
-export default GoalInput;
+  const idea = result?.suggestion;
+  return <section className="panel">
+    <h2><i className="bi bi-stars" /> Ask for a meal</h2>
+    <form onSubmit={submit}>
+      <label>What would you like to eat?
+        <textarea rows={3} className="form-control" maxLength={500} required disabled={busy}
+          placeholder="Suggest a low-carb lunch rich in protein"
+          value={request} onChange={event => {
+            setRequest(event.target.value);
+            setResult(null);
+            setError("");
+          }} />
+      </label>
+      <small>Your request, recent meals and frequent foods will be shared with Azure OpenAI for this suggestion.</small>
+      <button className="action mt-3" disabled={busy || !request.trim()}>
+        {busy ? "Finding a meal…" : "Suggest a meal"}
+      </button>
+    </form>
+    {error && <p className="alert alert-warning mt-3" role="alert">{error}</p>}
+    {idea && <article className="suggestion" aria-live="polite">
+      <small>AI suggestion · {idea.mealType}</small>
+      <h3>{idea.meal}</h3>
+      <p>{idea.preparation}</p>
+      <strong>Why this meal?</strong>
+      <p>{idea.reason}</p>
+      <small>{result.mealCount || result.foodCount ?
+        "History reviewed · " + result.mealCount + " recent meals · " + result.foodCount + " food patterns" :
+        "No history yet. This idea uses only your request."}</small>
+      <small>Check ingredients and portions against your dietary needs.</small>
+    </article>}
+  </section>;
+}

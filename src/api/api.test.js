@@ -2,7 +2,7 @@ import { getReadings, saveReading } from "./glucoseApi";
 import { getFoodPatterns } from "./foodApi";
 import apiClient from "./apiClient";
 import { getUsers, registerUser } from "./userApi";
-import { getMealHistory, logMeal } from "./mealApi";
+import { analyzePhoto, getMealHistory, logMeal } from "./mealApi";
 
 const adapter = jest.fn();
 const original = apiClient.defaults.adapter;
@@ -94,4 +94,12 @@ test("uses scoped glucose endpoints and checks profile identity", async () => {
   respond({id:"reading"});
   await saveReading("u",{value:110,unit:"mg/dL"});
   expect(adapter.mock.calls[1][0].method).toBe("post");
+});
+
+test("sends the original file as multipart form data", async () => {
+  respond({mealText:"Rice",analysis:{macros:{}}});
+  const file = new File(["photo"],"meal.jpg",{type:"image/jpeg"});
+  await analyzePhoto(file);
+  expect(request().url).toBe("/analyze_photo");
+  expect(request().data.get("file")).toBe(file);
 });

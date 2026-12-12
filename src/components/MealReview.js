@@ -10,7 +10,7 @@ function Impact({ level }) {
   </span>;
 }
 
-function Nutrition({ analysis }) {
+export function Nutrition({ analysis }) {
   if (!analysis) return <section className="panel">
     <h2><i className="bi bi-pie-chart" /> Nutrition</h2>
     <p>No estimates are available for this entry.</p>

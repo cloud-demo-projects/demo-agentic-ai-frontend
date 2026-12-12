@@ -30,3 +30,13 @@ export async function getMealHistory(userId, { limit = 20, offset = 0, signal } 
     })),
   };
 }
+
+export async function analyzePhoto(file, { signal } = {}) {
+  const form = new FormData();
+  form.append("file", file);
+  const result = await apiClient.post("/analyze_photo", form, { signal });
+  if (!result.mealText || !result.analysis?.macros) {
+    throw new ApiError("Unexpected photo analysis response.", 200, "INVALID_RESPONSE");
+  }
+  return result;
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import { logMeal } from "../api/mealApi";
+import MealReview from "./MealReview";
 import bowl from "./bowl.svg";
 
 const issues = {
@@ -73,42 +74,25 @@ function MealForm({ user, close, onSave }) {
   </Modal>;
 }
 
-function Coach({ coaching }) {
+function LoggingTips() {
   const [index, setIndex] = useState(0);
   return <section className="panel coach" aria-label="Coach notes">
     <h2><i className="bi bi-stars" /> Coach notes</h2>
-    {coaching ? <div aria-live="polite">
-      <h3>{coaching.nextStep}</h3>
-      <p>{coaching.reason}</p>
-      <small>{coaching.disclaimer}</small>
-    </div> : <>
+
       <div aria-live="polite"><h3>{tips[index][0]}</h3><p>{tips[index][1]}</p></div>
       <div className="tiprow"><small>Logging tip {index + 1} of {tips.length}</small>
         <button className="plain" onClick={() => setIndex((index + 1) % tips.length)}>Next tip <i className="bi bi-arrow-right" /></button>
       </div>
-    </>}
   </section>;
 }
 
-function Journal({ entries }) {
+function EmptyJournal() {
   return <section className="panel journal">
-    <h2><i className="bi bi-journal-text" /> Meal journal <span>{entries.length}</span></h2>
+    <h2><i className="bi bi-journal-text" /> Meal journal <span>0</span></h2>
     <small>Only meals logged on this page since the last refresh.</small>
-    {!entries.length && <div className="blank"><i className="bi bi-fork-knife" />
+    <div className="blank"><i className="bi bi-fork-knife" />
       <h3>No meals logged here yet</h3><p>Your meal details and estimates will appear here.</p>
-    </div>}
-    {entries.map(({ mealId, meal, type, analysis, status, issue, coaching }) => (
-      <details key={mealId}>
-        <summary><i className={"bi bi-" + icons[type]} /> {type} · {meal}</summary>
-        {status !== "completed" && <p>{mealMessage({ status, issue })}</p>}
-        {analysis && <>
-          <p>Estimated impact: {analysis.glycemicImpact}</p>
-          <div className="macros">{Object.entries(analysis.macros || {}).map(([name,value]) =>
-            <span key={name}>{name} <strong>{value}</strong></span>)}</div>
-        </>}
-        {coaching && <p>{coaching.nextStep}</p>}
-      </details>
-    ))}
+    </div>
   </section>;
 }
 
@@ -144,7 +128,9 @@ export default function Dashboard({ user, entries, onSave, page }) {
       <h1>{page === "Trends" ? "Trends" : name ? "Welcome, " + name : "Your dashboard"}</h1>
       <span><i className="bi bi-calendar3" /> {new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})}</span>
     </div>
-    {page === "Trends" ? <Trends latest={latest} /> : <>
+    {page === "Trends" ? <Trends latest={latest} /> : latest ? (
+      <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} />
+    ) : <>
       <section className="hero">
         <img src={bowl} alt="" />
         <div>
@@ -154,8 +140,7 @@ export default function Dashboard({ user, entries, onSave, page }) {
           {prompt && !user && <div role="status">Select or create a profile above to start.</div>}
         </div>
       </section>
-      {latest && <p role="status" className="saved"><i className={latest.status === "completed" ? "bi bi-check-circle" : "bi bi-info-circle"} /> {mealMessage(latest)}</p>}
-      <div className="panels"><Journal entries={entries} /><Coach coaching={latest?.coaching} /></div>
+      <div className="panels"><EmptyJournal /><LoggingTips /></div>
     </>}
     {open && user && <MealForm user={user} onSave={onSave} close={() => setOpen(false)} />}
   </>;

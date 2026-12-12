@@ -1,0 +1,42 @@
+.journal-bar {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  justify-content:space-between;
+  background:var(--ink);
+  color:white;
+  padding:22px 28px;
+  border-radius:20px;
+}
+.journal-bar > div { min-width:0; flex:1; max-width:620px; }
+.journal-bar label { color:#e4f2dc; font-weight:600; font-size:14px; margin-bottom:8px; }
+.journal-bar label i { margin-right:6px; }
+.journal-bar select { text-overflow:ellipsis; padding-block:10px; }
+.journal-bar .action { background:#def69e; color:var(--ink); flex:none; }
+.meal-review .panels { align-items:start; margin-top:16px; }
+.macro-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:22px 0; }
+.macro-grid div { background:#eef5e5; border-radius:14px; padding:16px; }
+.macro-grid div:nth-child(2) { background:#fdf0dc; }
+.macro-grid div:nth-child(3) { background:#e9f2f5; }
+.macro-grid dt { font-weight:500; font-size:14px; }
+.macro-grid dd { font-size:clamp(18px,2vw,24px); margin:4px 0 0; font-weight:650; }
+.impact-row,.comparison { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.impact { flex:none; white-space:nowrap; font-size:14px; font-weight:600; text-transform:capitalize; border-radius:30px; padding:4px 12px; }
+.impact.low { background:#e3f3e8; color:#215d42; }
+.impact.medium { background:#fff0d3; color:#845207; }
+.impact.high { background:#fbe5dd; color:#9c361e; }
+.impact.unknown { background:#eef0ef; color:#535e58; }
+.nutrition h3 { margin-top:24px; }
+.food-list { padding:0; margin:0; }
+.food-list li { padding:12px 0; border-top:1px solid var(--line); }
+.food-list li:last-child { padding-bottom:0; }
+.comparison { flex-wrap:wrap; padding-block:14px; border-bottom:1px solid #e8dfca; }
+.meal-review .coach ul { padding-left:20px; margin:12px 0 0; }
+.meal-review .coach li + li { margin-top:8px; }
+@media (max-width:720px) {
+  .journal-bar { flex-direction:column; align-items:stretch; padding:18px; gap:14px; }
+  .journal-bar .action { padding:10px 16px; }
+  .macro-grid { gap:6px; }
+  .macro-grid div { padding:12px 8px; }
+}
+.meal-description { display:block; font-size:21px; margin:18px 0 0; overflow-wrap:anywhere; }

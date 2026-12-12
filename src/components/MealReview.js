@@ -1,0 +1,100 @@
+import { useState } from "react";
+import "./MealReview.css";
+
+const macros = [["protein", "Protein"], ["carbs", "Carbs"], ["fat", "Fat"]];
+
+function Impact({ level }) {
+  const valid = ["low", "medium", "high"].includes(level);
+  return <span className={"impact " + (valid ? level : "unknown")}>
+    {valid ? level : "Unknown"}
+  </span>;
+}
+
+function Nutrition({ analysis }) {
+  if (!analysis) return <section className="panel">
+    <h2><i className="bi bi-pie-chart" /> Nutrition</h2>
+    <p>No estimates are available for this entry.</p>
+  </section>;
+
+  const { foods = [], predictedSpike } = analysis;
+  return <section className="panel nutrition" aria-label="Nutrition estimates">
+    <h2><i className="bi bi-pie-chart" /> Nutrition</h2>
+    <small>AI estimates for this meal</small>
+    <dl className="macro-grid">
+      {macros.map(([key, label]) => <div key={key}>
+        <dt>{label}</dt>
+        <dd>{analysis.macros?.[key] || "—"}</dd>
+      </div>)}
+    </dl>
+    <div className="impact-row"><strong>Estimated glycemic impact</strong>
+      <Impact level={analysis.glycemicImpact} />
+    </div>
+    {predictedSpike && predictedSpike !== "unknown" &&
+      <p>Predicted glucose change: {predictedSpike}</p>}
+    <small>No glucose readings were used.</small>
+    {foods.length > 0 && <>
+      <h3>Estimated impact by food</h3>
+      <ul className="food-list">
+        {foods.map(food => <li key={food.name} className="impact-row">
+          {food.name}<Impact level={food.glycemicImpact} />
+        </li>)}
+      </ul>
+    </>}
+  </section>;
+}
+
+function Guidance({ entry }) {
+  const { coaching, analysis, insights = [] } = entry;
+  const suggestions = (analysis?.suggestions || []).filter(tip => tip.trim() && tip !== coaching?.nextStep);
+  const baseline = coaching?.baseline;
+  const comparison = { higher: "Above", lower: "Below", similar: "Near" }[baseline?.comparison];
+  return <section className="panel coach" aria-label="Coach notes">
+    <h2><i className="bi bi-stars" /> Coach notes</h2>
+    {coaching ? <>
+      {comparison && baseline.count > 0 && <div className="comparison">
+        {comparison} your {baseline.mealType || "meal"} average
+        <strong>{coaching.currentScore}/3 vs {baseline.average}/3</strong>
+      </div>}
+      <h3>{coaching.nextStep}</h3>
+      <p>{coaching.reason}</p>
+      <small>{coaching.disclaimer}</small>
+    </> : <p className="mt-3">Personalized coaching is unavailable for this meal.</p>}
+    {suggestions.length > 0 && <>
+      <h3>More ideas</h3>
+      <ul>{suggestions.map((tip, index) => <li key={index}>{tip}</li>)}</ul>
+    </>}
+    {insights.length > 0 && <details>
+      <summary>Meal insights ({insights.length})</summary>
+      <ul>{insights.map((item, index) => <li key={index}>{item}</li>)}</ul>
+    </details>}
+  </section>;
+}
+
+export default function MealReview({ entries, onLog, mealMessage }) {
+  const [selectedId, setSelectedId] = useState(entries[0].mealId);
+  const current = entries.find(entry => entry.mealId === selectedId) || entries[0];
+  const complete = current.status === "completed";
+  return <div className="meal-review">
+    <section className="journal-bar" aria-label="Meal journal">
+      <div>
+        <label htmlFor="journal-choice"><i className="bi bi-journal-text" /> Meal journal · This session</label>
+        <select id="journal-choice" className="form-select" value={current.mealId}
+          onChange={event => setSelectedId(event.target.value)}>
+          {entries.map((entry, index) => <option key={entry.mealId} value={entry.mealId}>
+            {entries.length - index}. {entry.type} · {entry.meal}
+          </option>)}
+        </select>
+      </div>
+      <button className="action" onClick={onLog}><i className="bi bi-plus-lg" /> Log a meal</button>
+    </section>
+    <div key={current.mealId} aria-live="polite">
+      <p role="status" className="saved"><i className={complete ? "bi bi-check-circle" : "bi bi-info-circle"} /> {mealMessage(current)}</p>
+      <h2 className="meal-description">{current.meal}</h2>
+      <div className="panels">
+        <Nutrition analysis={current.analysis} />
+        <Guidance entry={current} />
+      </div>
+    </div>
+    <p className="mt-3"><small>Refreshing clears this session’s journal view. Saved meals stay in your account.</small></p>
+  </div>;
+}

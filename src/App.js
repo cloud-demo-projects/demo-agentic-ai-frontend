@@ -14,7 +14,7 @@ function App() {
   return (
     <Container className="mt-4">
       <h2 className="text-center text-primary mb-4">
-        🧠 AI Health Strategist Dashboard
+        🧠 AI Health Strategist App
       </h2>
 
       <Tabs defaultActiveKey="meal" className="mb-3" justify>

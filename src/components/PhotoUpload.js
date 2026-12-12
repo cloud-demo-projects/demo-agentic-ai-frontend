@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { analyzePhoto } from "../api/legacyApi";
 
 const PhotoUpload = ({ setResult, setLoading }) => {
   const [file, setFile] = useState(null);
@@ -8,15 +8,9 @@ const PhotoUpload = ({ setResult, setLoading }) => {
     e.preventDefault();
     if (!file) return;
     setLoading(true);
-    const formData = new FormData();
-    formData.append("file", file);
     try {
-      const res = await axios.post(
-        `${process.env.REACT_APP_API_URL}/analyze_photo`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-      setResult(res.data);
+      const data = await analyzePhoto(file);
+      setResult(data);
     } catch (err) {
       setResult({ error: "Upload failed: " + err.message });
     } finally {

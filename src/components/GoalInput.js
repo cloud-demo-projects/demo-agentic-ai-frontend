@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { generateMealPlan } from "../api/legacyApi";
 
 const GoalInput = ({ setResult, setLoading }) => {
   const [goal, setGoal] = useState("");
@@ -9,11 +9,8 @@ const GoalInput = ({ setResult, setLoading }) => {
     if (!goal) return;
     setLoading(true);
     try {
-      const res = await axios.post(
-        `${process.env.REACT_APP_API_URL}/generate_meal_plan`,
-        { goal }
-      );
-      setResult(res.data);
+      const data = await generateMealPlan(goal);
+      setResult(data);
     } catch (err) {
       setResult({ error: "Request failed: " + err.message });
     } finally {

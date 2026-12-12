@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { getStatus } from "../api/legacyApi";
 
 const StatusBar = () => {
   const [status, setStatus] = useState("Checking...");
@@ -7,9 +7,9 @@ const StatusBar = () => {
   useEffect(() => {
     const fetchStatus = async () => {
       try {
-        const res = await axios.get(`${process.env.REACT_APP_API_URL}/status`);
+        const data = await getStatus();
         setStatus(
-          `✅ Backend Active — Model: ${res.data.active_model_source} (${res.data.ollama_model})`
+          `✅ Backend Active — Model: ${data.active_model_source} (${data.ollama_model})`
         );
       } catch {
         setStatus("❌ Cannot reach backend");

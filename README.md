@@ -4,6 +4,12 @@
 - npm install axios bootstrap
 
 
+1. API integration layer.
+2. User registration and selection.
+3. Application layout and dashboard.
+4. Meal logging.
+5. Nutritional analysis and personalized coaching UI.
+
 
 # Getting Started with Create React App
 

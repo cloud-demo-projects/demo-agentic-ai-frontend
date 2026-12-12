@@ -66,7 +66,7 @@ function FoodList({ foods }) {
   </>;
 }
 
-export default function FoodDashboard({ user, onOverview }) {
+export default function FoodDashboard({ user, onLog }) {
   const [foods, setFoods] = useState(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -97,8 +97,8 @@ export default function FoodDashboard({ user, onOverview }) {
       <section className="panel blank">
         <i className="bi bi-leaf" />
         <h3>No scored foods yet</h3>
-        <p>Log a meal with named ingredients. Foods appear here once they have an individual estimate.</p>
-        <button className="action mx-auto" onClick={onOverview}>Go to overview</button>
+        <p>Name the ingredients in a meal, like eggs and toast. Each food with an AI estimate will appear here.</p>
+        <button className="action mx-auto" onClick={onLog}>Log a meal</button>
       </section>}
   </div>;
 }

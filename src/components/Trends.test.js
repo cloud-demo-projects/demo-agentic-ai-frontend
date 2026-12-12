@@ -52,9 +52,9 @@ test("lets users inspect an unscored day and extend the range", async () => {
 test("shows retry and an honest empty state", async () => {
   getMealHistory.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({meals:[],hasMore:false});
   const back = jest.fn();
-  render(<Trends user={{id:"u"}} onOverview={back} />);
+  render(<Trends user={{id:"u"}} onLog={back} />);
   fireEvent.click(await screen.findByText("Retry"));
-  fireEvent.click(await screen.findByText("Go to overview"));
+  fireEvent.click(await screen.findByText("Log a meal"));
   expect(back).toHaveBeenCalled();
 });
 

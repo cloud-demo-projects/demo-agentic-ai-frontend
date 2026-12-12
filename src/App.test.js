@@ -4,6 +4,11 @@ import { getUsers, registerUser } from "./api/userApi";
 
 import { getMealHistory, logMeal } from "./api/mealApi";
 
+import { getFoodPatterns } from "./api/foodApi";
+import { getReadings } from "./api/glucoseApi";
+
+jest.mock("./api/foodApi");
+jest.mock("./api/glucoseApi");
 jest.mock("./api/mealApi");
 jest.mock("./api/userApi");
 
@@ -14,6 +19,8 @@ const picker = () => screen.getByRole("combobox", { name: "Active profile" });
 beforeEach(() => {
   jest.resetAllMocks();
   sessionStorage.clear();
+  getFoodPatterns.mockResolvedValue([]);
+  getReadings.mockResolvedValue({readings:[], hasMore:false});
   getMealHistory.mockResolvedValue({ meals: [], hasMore: false });
   getUsers.mockResolvedValue([one, two]);
 });
@@ -88,7 +95,6 @@ test("logs a meal for the selected profile and isolates its journal", async () =
   }});
   render(<App />);
   await screen.findByText(two.email);
-  fireEvent.click(screen.getByText("Log a meal"));
   expect(screen.getByText(/Select or create/)).toBeInTheDocument();
   fireEvent.change(picker(), { target: { value: one.id } });
   fireEvent.click(screen.getByText("Log a meal"));
@@ -164,5 +170,50 @@ test("retries history failures without resubmitting meals", async () => {
   fireEvent.change(picker(), { target: { value: one.id } });
   fireEvent.click(await screen.findByText("Retry history"));
   await screen.findByText("No saved meals yet");
+  expect(logMeal).not.toHaveBeenCalled();
+});
+
+test("starts profile setup from a guest tab and opens the meal form after setup", async () => {
+  registerUser.mockResolvedValue({email:two.email});
+  getUsers.mockResolvedValueOnce([one]);
+  render(<App />);
+  await screen.findByText(/Alex/);
+  fireEvent.click(screen.getByText("Trends"));
+  fireEvent.click(screen.getByText("Set up a profile"));
+  expect(screen.getByLabelText(/Display name/)).toHaveFocus();
+  submit();
+  await screen.findByText("No meals in this period");
+  fireEvent.click(screen.getByText("Log a meal"));
+  expect(await screen.findByRole("dialog")).toHaveTextContent(two.email);
+  fireEvent.click(screen.getByText("Cancel"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByText("No meals in this period")).toBeInTheDocument();
+});
+
+test("opens meal ideas from an empty journal and logs a first meal directly", async () => {
+  logMeal.mockResolvedValue({mealId:"first",status:"completed"});
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.change(picker(), {target:{value:one.id}});
+  fireEvent.click(await screen.findByText("Get meal ideas"));
+  await screen.findByText("Start your meal journal");
+  expect(screen.queryByText("Find a food or meal")).toBeNull();
+  fireEvent.click(screen.getByText("Log a meal"));
+  fireEvent.change(await screen.findByLabelText("What did you eat?"), {target:{value:"Toast"}});
+  fireEvent.click(screen.getByText("Save & analyze"));
+  await screen.findByText("Toast");
+  expect(screen.getByText("Overview")).toHaveAttribute("aria-current","page");
+});
+
+test.each(["Foods", "Glucose", "Meal Ideas"])("canceling a first meal keeps %s open", async page => {
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.change(picker(), {target:{value:one.id}});
+  fireEvent.click(screen.getByText(page));
+  fireEvent.click(await screen.findByRole("button", {name:"Log a meal"}));
+  await screen.findByRole("dialog");
+  fireEvent.click(screen.getByText("Cancel"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByRole("button", {name:page})).toHaveAttribute("aria-current","page");
   expect(logMeal).not.toHaveBeenCalled();
 });

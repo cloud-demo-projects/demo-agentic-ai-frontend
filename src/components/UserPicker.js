@@ -20,10 +20,9 @@ function savedId() {
   }
 }
 
-export default function UserPicker({ selected, onSelect }) {
+export default function UserPicker({ selected, onSelect, showForm, setShowForm }) {
   const [users, setUsers] = useState([]);
   const [busy, setBusy] = useState("loading");
-  const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const pendingEmail = useRef(null);
@@ -67,7 +66,7 @@ export default function UserPicker({ selected, onSelect }) {
     } finally {
       if (!controller.signal.aborted) setBusy("");
     }
-  }, [select]);
+  }, [select, setShowForm]);
 
   useEffect(() => {
     refresh();
@@ -126,8 +125,9 @@ export default function UserPicker({ selected, onSelect }) {
       </div>
       {showForm && (
         <form onSubmit={submit}>
+          <p>Use test data only. Anyone using this demo can view profiles, meals and readings.</p>
           <label htmlFor="profile-name">Display name (optional)</label>
-          <input id="profile-name" name="displayName" className="form-control" autoComplete="name" disabled={!!busy} />
+          <input autoFocus id="profile-name" name="displayName" className="form-control" autoComplete="name" disabled={!!busy} />
           <label htmlFor="profile-email">Email</label>
           <input id="profile-email" name="email" type="email" required autoComplete="email" className="form-control" disabled={!!busy} />
           <button type="submit" className="action" disabled={!!busy}>

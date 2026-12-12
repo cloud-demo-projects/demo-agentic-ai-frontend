@@ -33,9 +33,9 @@ test("supports sorting, repeat filtering and searching", async () => {
 test("can refresh after failure and navigate out of an empty dashboard", async () => {
   getFoodPatterns.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce([]);
   const overview = jest.fn();
-  render(<FoodDashboard user={profile} onOverview={overview} />);
+  render(<FoodDashboard user={profile} onLog={overview} />);
   await screen.findByRole("alert");
   fireEvent.click(screen.getByText("Refresh foods"));
-  fireEvent.click(await screen.findByText("Go to overview"));
+  fireEvent.click(await screen.findByText("Log a meal"));
   expect(overview).toHaveBeenCalledTimes(1);
 });

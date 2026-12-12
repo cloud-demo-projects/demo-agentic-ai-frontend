@@ -16,7 +16,7 @@ function display(value, unit) {
   return number.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
-function ReadingForm({ user, meal, history, onSaved, onOverview }) {
+function ReadingForm({ user, meal, history, onSaved, onLog }) {
   const [linkedId, setLinkedId] = useState(meal?.mealId || "");
   const [unit, setUnit] = useState("mg/dL");
   const [value, setValue] = useState("");
@@ -95,7 +95,7 @@ function ReadingForm({ user, meal, history, onSaved, onOverview }) {
         {history.loading ? <small>Loading meals…</small> : history.error ?
           <small>Couldn’t load meals. <button type="button" className="plain" onClick={history.loadMore}>Retry</button></small> :
           history.hasMore ? <button type="button" className="plain" onClick={history.loadMore}>Load older meals</button> :
-          !history.entries.length && <small>No meals yet. <button type="button" className="plain" onClick={onOverview}>Open meal journal</button></small>}
+          !history.entries.length && <small>You can save a reading without a meal. <button type="button" className="plain" onClick={onLog}>Log a meal</button></small>}
       </div>}
       <label>Context
         <select className="form-select" value={context} onChange={event => setContext(event.target.value)}>
@@ -114,7 +114,7 @@ function ReadingForm({ user, meal, history, onSaved, onOverview }) {
   </form>;
 }
 
-export default function Glucose({ user, meal, onAll, onOverview }) {
+export default function Glucose({ user, meal, onAll, onLog }) {
   const [rows, setRows] = useState([]);
   const [unit, setUnit] = useState("mg/dL");
   const [hasMore, setHasMore] = useState(false);
@@ -164,7 +164,7 @@ export default function Glucose({ user, meal, onAll, onOverview }) {
       <p>Manual measurements are stored separately from AI estimates. Anyone with access to this demo can select a profile and see its readings. Use test data only.</p>
       {meal && <div className="meal-link"><strong>Linked meal · {meal.type}</strong> {meal.meal}</div>}
       <div className="reading-grid">
-        <ReadingForm user={user} meal={meal} history={history} onSaved={saved} onOverview={onOverview} />
+        <ReadingForm user={user} meal={meal} history={history} onSaved={saved} onLog={onLog} />
         <section className="panel">
           <h2><i className="bi bi-clock-history" /> {meal ? "Readings for this meal" : "Reading history"}</h2>
           <div className="reading-controls">
@@ -177,7 +177,7 @@ export default function Glucose({ user, meal, onAll, onOverview }) {
           </div>
           {busy && <p aria-live="polite">Loading readings…</p>}
           {error && <p role="alert">History could not be loaded. Refresh readings to retry.</p>}
-          {!busy && !error && !rows.length && <p>No readings saved here yet.</p>}
+          {!busy && !error && !rows.length && <p>No readings saved here yet. {meal ? "Choose Before meal or After meal to link a measurement to this meal." : "If you track glucose, enter your measurement, unit and time."}</p>}
           <ul className="readings">
             {rows.map(row => <li key={row.id}>
               <div><strong>{contexts[row.context] || "Other"}</strong>

@@ -81,7 +81,7 @@ function Summary({ data, range }) {
   </>;
 }
 
-function Period({ userId, range, today, onOverview }) {
+function Period({ userId, range, today, onLog }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -103,13 +103,13 @@ function Period({ userId, range, today, onOverview }) {
   if (!data.scored) return <section className="panel blank">
     <i className="bi bi-graph-up" />
     <h3>{data.total ? "No scored meals in this period" : "No meals in this period"}</h3>
-    <p>{data.total ? data.total + " logged without an estimate. " : ""}Choose a longer range or log a new meal.</p>
-    <button className="action mx-auto" onClick={onOverview}>Go to overview</button>
+    <p>{data.total ? data.total + " logged without an estimate. " : ""}Log a meal to start tracking estimates over time.{range < 90 && " You can also try a longer date range."}</p>
+    <button className="action mx-auto" onClick={onLog}>Log a meal</button>
   </section>;
   return <Summary data={data} range={range} />;
 }
 
-export default function Trends({ user, onOverview }) {
+export default function Trends({ user, onLog }) {
   const [range, setRange] = useState(7);
   const today = dayStart(new Date());
   return <div className="trends">
@@ -124,7 +124,7 @@ export default function Trends({ user, onOverview }) {
       <p>{format(dayStart(today, 1 - range))} – {format(today)} · Local dates, including today</p>
       <p>AI estimates use a scale of 1 (low), 2 (medium) and 3 (high). No glucose readings are used.</p>
       <Period key={user.id + "-" + range + "-" + today.getTime()} userId={user.id} range={range}
-        today={today.getTime()} onOverview={onOverview} />
+        today={today.getTime()} onLog={onLog} />
     </>}
   </div>;
 }

@@ -41,7 +41,7 @@ test("profile switch cancels the pending suggestion and clears the draft", async
   ask();
   const signal = suggestMeal.mock.calls[0][2];
   view.rerender(<MealPlanner user={{id:"b",display_name:"Sam"}} />);
-  await screen.findByText(/No matching ideas/);
+  await screen.findByText(/Start your meal journal/);
   expect(signal.aborted).toBe(true);
   expect(screen.getByLabelText(/What would you like/)).toHaveValue("");
 });

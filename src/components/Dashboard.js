@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { MealForm } from "./MealForm";
 import useMealHistory from "./useMealHistory";
 import MealReview from "./MealReview";
 import bowl from "./bowl.svg";
@@ -40,29 +39,22 @@ function LoggingTips() {
   </section>;
 }
 
-function EmptyJournal() {
+function EmptyJournal({ onIdeas }) {
   return <section className="panel journal">
     <h2><i className="bi bi-journal-text" /> Meal journal <span>0</span></h2>
     <small>Saved meals for the selected profile.</small>
     <div className="blank"><i className="bi bi-fork-knife" />
-      <h3>No saved meals yet</h3><p>Your meal details and estimates will appear here.</p>
+      <h3>No saved meals yet</h3><p>Log meals to see your foods and trends. Glucose readings are optional.</p>
+      <p>Still deciding what to eat? You can ask for ideas before logging a meal.</p>
+      <button className="action mx-auto" onClick={onIdeas}>Get meal ideas</button>
     </div>
   </section>;
 }
 
-export default function Dashboard({ user, entries: sessionEntries, onSave, onReadings }) {
-  const [open, setOpen] = useState(false);
-  const [prompt, setPrompt] = useState(false);
+export default function Dashboard({ user, entries: sessionEntries, onLog, onStart, onIdeas, onReadings }) {
   const { entries, loading, error, hasMore, loadMore } = useMealHistory(user?.id, sessionEntries);
   const latest = entries[0];
   const name = user?.display_name?.trim().split(/\s+/)[0];
-  function start() {
-    if (user) return setOpen(true);
-    setPrompt(true);
-    const picker = document.getElementById("active-profile");
-    if (picker.disabled) document.getElementById("new-profile")?.focus();
-    else picker.focus();
-  }
   return <>
     <div className="page-title">
       <h1>{name ? "Welcome, " + name : "Your dashboard"}</h1>
@@ -73,21 +65,25 @@ export default function Dashboard({ user, entries: sessionEntries, onSave, onRea
       Could not load saved meals. <button className="plain" onClick={loadMore}>Retry history</button>
     </div>}
     {latest ? (
-      <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} onReadings={onReadings} />
+      <MealReview key={latest.mealId} entries={entries} onLog={onLog} mealMessage={mealMessage} onReadings={onReadings} />
     ) : <>
       <section className="hero">
         <img src={bowl} alt="" />
         <div>
-          <h2>What’s on your plate?</h2>
-          <p>Describe a meal for a nutrition breakdown and a personal coaching tip.</p>
-          <button className="action" onClick={start}><i className="bi bi-plus-lg" /> Log a meal</button>
-          {prompt && !user && <div role="status">Select or create a profile above to start.</div>}
+          {!user ? <>
+            <h2>Meet your meal coach</h2>
+            <p>Select or create a profile to log meals, explore food patterns and ask for meal ideas.</p>
+            <button className="action" onClick={onStart}>Set up a profile</button>
+          </> : <>
+            <h2>What’s on your plate?</h2>
+            <p>Describe a meal for a nutrition breakdown and a personal coaching tip.</p>
+            <button className="action" onClick={onLog}><i className="bi bi-plus-lg" /> Log a meal</button>
+          </>}
         </div>
       </section>
-      {!loading && !error && <div className="panels"><EmptyJournal /><LoggingTips /></div>}
+      {user && !loading && !error && <div className="panels"><EmptyJournal onIdeas={onIdeas} /><LoggingTips /></div>}
     </>}
     {hasMore && !loading && !error &&
       <button className="action mt-3" onClick={loadMore}>Load older meals</button>}
-    {open && user && <MealForm user={user} onSave={onSave} close={() => setOpen(false)} />}
   </>;
 }

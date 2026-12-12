@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 import { getUsers, registerUser } from "./api/userApi";
 
+import { logMeal } from "./api/mealApi";
+
+jest.mock("./api/mealApi");
 jest.mock("./api/userApi");
 
 const one = { id: "1", display_name: "Alex", email: "alex@example.com" };
@@ -21,7 +24,7 @@ function submit() {
 
 test("renders the health app and restores a validated selection after reload", async () => {
   const view = render(<App />);
-  expect(screen.getByRole("heading", { name: /AI Health Strategist App/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /Your dashboard/i })).toBeInTheDocument();
   await screen.findByText(two.email);
   expect(picker()).toHaveValue("");
   fireEvent.change(picker(), { target: { value: one.id } });
@@ -30,7 +33,7 @@ test("renders the health app and restores a validated selection after reload", a
   render(<App />);
   await waitFor(() => expect(picker()).toHaveValue(two.id));
   getUsers.mockResolvedValue([one]);
-  fireEvent.click(screen.getByText("Refresh"));
+  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
   await waitFor(() => expect(picker()).toHaveValue(""));
 });
 
@@ -64,7 +67,7 @@ test("refresh retries selection without posting a second time", async () => {
   fireEvent.click(screen.getByText("New profile"));
   submit();
   expect(await screen.findByRole("alert")).toHaveTextContent("Profile saved");
-  fireEvent.click(screen.getByText("Refresh"));
+  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
   await waitFor(() => expect(picker()).toHaveValue(two.id));
   expect(registerUser).toHaveBeenCalledTimes(1);
 });
@@ -73,7 +76,38 @@ test("allows recovery from an initial connection error", async () => {
   getUsers.mockRejectedValueOnce(new Error("offline"));
   render(<App />);
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load profiles");
-  fireEvent.click(screen.getByText("Refresh"));
+  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
   await screen.findByText(two.email);
   expect(picker()).toBeEnabled();
+});
+
+test("logs a meal for the selected profile and isolates its journal", async () => {
+  logMeal.mockResolvedValue({ mealId: "m", status: "completed", coaching: {
+    nextStep: "Try a new preparation", reason: "Your meal average", disclaimer: "AI estimate"
+  }});
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.click(screen.getByText("Log a meal"));
+  expect(screen.getByText(/Select or create/)).toBeInTheDocument();
+  fireEvent.change(picker(), { target: { value: one.id } });
+  fireEvent.click(screen.getByText("Log a meal"));
+  fireEvent.change(screen.getByLabelText("Meal type"), {target: {value:"Lunch"}});
+  fireEvent.change(screen.getByLabelText("What did you eat?"), {target: {value:"Rice and beans"}});
+  fireEvent.click(screen.getByText("Save & analyze"));
+  await screen.findByText("Your meal average");
+  expect(logMeal).toHaveBeenCalledWith({userId:"1", mealText:"Rice and beans", mealType:"lunch"});
+  fireEvent.change(picker(), { target: { value: two.id } });
+  expect(screen.queryByText("Your meal average")).not.toBeInTheDocument();
+  fireEvent.change(picker(), { target: { value: one.id } });
+  expect(screen.getByText("Your meal average")).toBeInTheDocument();
+});
+
+test("shows the trends empty state and keeps original tools accessible", async () => {
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.click(screen.getByText("Trends"));
+  expect(screen.getByText(/six scored meals/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Tools"));
+  expect(screen.getByText("Generate Plan")).toBeInTheDocument();
+  expect(screen.getByText("Analyze Photo")).toBeInTheDocument();
 });

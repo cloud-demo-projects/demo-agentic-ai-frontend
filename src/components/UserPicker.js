@@ -96,55 +96,50 @@ export default function UserPicker({ selected, onSelect }) {
     }
   }
 
+  const feedback = error || notice;
   return (
-    <section className="card border-0 p-3 p-md-4 mb-4" aria-label="Profile management">
-      <div className="d-flex flex-wrap gap-3 align-items-end">
-        <div className="flex-grow-1" style={{ minWidth: 0, flexBasis: "16rem" }}>
-          <label className="form-label fw-semibold" htmlFor="active-profile">Active profile</label>
-          <select className="form-select" id="active-profile" value={selected?.id || ""}
-            disabled={!!busy || !users.length}
-            onChange={event => {
-              pendingEmail.current = null;
-              select(users.find(user => user.id === event.target.value));
-              setNotice("");
-              setError("");
-              setShowForm(false);
-            }}>
-            <option value="">{busy === "loading" ? "Loading profiles…" : "Select a profile"}</option>
-            {users.map(user => (
-              <option key={user.id} value={user.id}>
-                {user.display_name ? user.display_name + " · " : ""}{user.email}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="d-flex gap-2">
-          <button className="btn btn-outline-secondary" disabled={!!busy} onClick={refresh}>Refresh</button>
-          <button className="btn btn-primary" disabled={!!busy} aria-expanded={showForm}
-            onClick={() => { setShowForm(!showForm); setError(""); setNotice(""); }}>
-            {showForm ? "Cancel" : "New profile"}
-          </button>
-        </div>
+    <section className="profile" aria-label="Profile management">
+      <div className="profile-controls">
+        <span className="avatar" aria-hidden="true">{selected ? (selected.display_name || selected.email || "?")[0].toUpperCase() : <i className="bi bi-person" />}</span>
+        <label className="visually-hidden" htmlFor="active-profile">Active profile</label>
+        <select className="form-select" id="active-profile" value={selected?.id || ""}
+          disabled={!!busy || !users.length}
+          onChange={event => {
+            pendingEmail.current = null;
+            select(users.find(user => user.id === event.target.value));
+            setNotice("");
+            setError("");
+            setShowForm(false);
+          }}>
+          <option value="">{busy === "loading" ? "Loading profiles…" : "Select a profile"}</option>
+          {users.map(user => (
+            <option key={user.id} value={user.id}>
+              {user.display_name ? user.display_name + " · " : ""}{user.email}
+            </option>
+          ))}
+        </select>
+        <button className="plain" aria-label="Refresh" title="Refresh profiles" disabled={!!busy} onClick={refresh}><i className="bi bi-arrow-clockwise" /></button>
+        <button id="new-profile" className="action" disabled={!!busy} aria-expanded={showForm}
+          onClick={() => { setShowForm(!showForm); setError(""); setNotice(""); }}>
+          {showForm ? "Cancel" : "New profile"}
+        </button>
       </div>
       {showForm && (
-        <form className="row g-3 mt-2 border-top align-items-end" onSubmit={submit}>
-          <div className="col-md">
-            <label htmlFor="profile-name" className="form-label">Display name (optional)</label>
-            <input id="profile-name" name="displayName" className="form-control" autoComplete="name" disabled={!!busy} />
-          </div>
-          <div className="col-md">
-            <label htmlFor="profile-email" className="form-label">Email</label>
-            <input id="profile-email" name="email" type="email" required autoComplete="email" className="form-control" disabled={!!busy} />
-          </div>
-          <div className="col-md-auto">
-            <button type="submit" className="btn btn-success" disabled={!!busy}>
-              {busy === "saving" ? "Creating…" : "Create profile"}
-            </button>
-          </div>
+        <form onSubmit={submit}>
+          <label htmlFor="profile-name">Display name (optional)</label>
+          <input id="profile-name" name="displayName" className="form-control" autoComplete="name" disabled={!!busy} />
+          <label htmlFor="profile-email">Email</label>
+          <input id="profile-email" name="email" type="email" required autoComplete="email" className="form-control" disabled={!!busy} />
+          <button type="submit" className="action" disabled={!!busy}>
+            {busy === "saving" ? "Creating…" : "Create profile"}
+          </button>
+          {error && <div role="alert" className="alert alert-danger mt-3 mb-0">{error}</div>}
         </form>
       )}
-      {error && <div role="alert" className="alert alert-danger mt-3 mb-0">{error}</div>}
-      {notice && <div role="status" className="text-success mt-2">{notice}</div>}
+      {!showForm && feedback && <div className="feedback" role={error ? "alert" : "status"}>
+        <button aria-label="Dismiss" className="btn-close" onClick={() => { setNotice(""); setError(""); }} />
+        {feedback}
+      </div>}
     </section>
   );
 }

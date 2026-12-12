@@ -1,53 +1,51 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Tabs, Tab } from "react-bootstrap";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import UserPicker from "./components/UserPicker";
+import Dashboard from "./components/Dashboard";
 import GoalInput from "./components/GoalInput";
 import PhotoUpload from "./components/PhotoUpload";
 import ResultPanel from "./components/ResultPanel";
-import UserPicker from "./components/UserPicker";
+import "./App.css";
 
-function App() {
-  const [selectedUser, setSelectedUser] = useState(null);
+const pages = ["Overview", "Trends", "Tools"];
 
-  return (
-    <Container className="mt-4">
-      <h2 className="text-center text-primary mb-4">
-        🧠 AI Health Strategist App
-      </h2>
-      <UserPicker selected={selectedUser} onSelect={setSelectedUser} />
-      <HealthTools key={selectedUser?.id || "guest"} />
-    </Container>
-  );
-}
-
-// Switching profiles clears the previous profile's inputs and results.
-function HealthTools() {
+function LegacyTool({ Form }) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  return (
-    <Tabs defaultActiveKey="meal" className="mb-3" justify>
-      <Tab eventKey="meal" title="Meal Plan">
-        <GoalInput setResult={setResult} setLoading={setLoading} />
-        <ResultPanel result={result} loading={loading} />
-      </Tab>
-
-      <Tab eventKey="photo" title="Photo Insights">
-        <PhotoUpload setResult={setResult} setLoading={setLoading} />
-        <ResultPanel result={result} loading={loading} />
-      </Tab>
-
-      <Tab eventKey="trends" title="Trends">
-        <div className="card p-3 mt-3">
-          <h5>📊 Coming Soon</h5>
-          <p>
-            This section will show glycemic and inflammation trends from your
-            AI history — synced with Azure storage or a local DB.
-          </p>
-        </div>
-      </Tab>
-    </Tabs>
-  );
+  return <div>
+    <Form setResult={setResult} setLoading={setLoading} />
+    <ResultPanel result={result} loading={loading} />
+  </div>;
 }
 
-export default App;
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState("Overview");
+  const [journal, setJournal] = useState({});
+
+  function record(entry) {
+    setJournal(prev => ({ ...prev, [user.id]: [entry, ...(prev[user.id] || [])] }));
+    setPage("Overview");
+  }
+
+  return <>
+    <header className="top">
+      <div className="frame toolbar">
+        <div className="brand"><span><i className="bi bi-leaf-fill" /></span>Meal Coach</div>
+        <nav aria-label="Main">
+          {pages.map(name => <button key={name} aria-current={page === name ? "page" : undefined}
+            onClick={() => setPage(name)}>{name}</button>)}
+        </nav>
+        <UserPicker selected={user} onSelect={setUser} />
+      </div>
+    </header>
+    <main className="frame" key={user?.id || "guest"}>
+      {page === "Tools" ? <>
+        <h1>Tools</h1>
+        <p>Meal planning and photo analysis require the original Health Strategist service.</p>
+        <div className="panels"><LegacyTool Form={GoalInput} /><LegacyTool Form={PhotoUpload} /></div>
+      </> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} page={page} />}
+    </main>
+  </>;
+}

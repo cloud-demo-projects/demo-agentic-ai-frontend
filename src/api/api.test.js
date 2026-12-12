@@ -1,6 +1,6 @@
 import apiClient from "./apiClient";
 import { getUsers, registerUser } from "./userApi";
-import { logMeal } from "./mealApi";
+import { getMealHistory, logMeal } from "./mealApi";
 
 const adapter = jest.fn();
 const original = apiClient.defaults.adapter;
@@ -62,4 +62,16 @@ test("reports a timeout without retrying", async () => {
 test("rejects HTML from a misconfigured proxy", async () => {
   respond("<html></html>");
   await expect(getUsers()).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+});
+
+test("loads a dated page for the requested profile", async () => {
+  respond({ meals: [{ mealId: "m", userId: "u", mealType: "lunch" }], hasMore: false });
+  const result = await getMealHistory("u", {offset: 20});
+  expect(result.meals[0]).toMatchObject({ type: "Lunch", fromHistory: true });
+  expect(apiClient.getUri(request())).toBe(apiClient.defaults.baseURL + "/users/u/meals?limit=20&offset=20");
+});
+
+test("rejects meals belonging to another profile", async () => {
+  respond({ meals: [{ mealId: "m", userId: "other" }], hasMore: false });
+  await expect(getMealHistory("u")).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
 });

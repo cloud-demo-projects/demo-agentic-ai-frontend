@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 import { getUsers, registerUser } from "./api/userApi";
 
-import { logMeal } from "./api/mealApi";
+import { getMealHistory, logMeal } from "./api/mealApi";
 
 jest.mock("./api/mealApi");
 jest.mock("./api/userApi");
@@ -14,6 +14,7 @@ const picker = () => screen.getByRole("combobox", { name: "Active profile" });
 beforeEach(() => {
   jest.resetAllMocks();
   sessionStorage.clear();
+  getMealHistory.mockResolvedValue({ meals: [], hasMore: false });
   getUsers.mockResolvedValue([one, two]);
 });
 
@@ -99,6 +100,7 @@ test("logs a meal for the selected profile and isolates its journal", async () =
   fireEvent.change(picker(), { target: { value: two.id } });
   expect(screen.queryByText("Your meal average")).not.toBeInTheDocument();
   fireEvent.change(picker(), { target: { value: one.id } });
+  await waitFor(() => expect(screen.queryByText("Loading saved meals…")).not.toBeInTheDocument());
   expect(screen.getByText("Your meal average")).toBeInTheDocument();
 });
 
@@ -128,4 +130,39 @@ test.each([
   expect(notice).toHaveTextContent(expected);
   expect(notice).toHaveTextContent("No need to log it again");
   expect(logMeal).toHaveBeenCalledTimes(1);
+});
+
+test("loads saved meals after reload, adds older meals and switches profiles", async () => {
+  const first = { mealId: "m1", meal: "Lentil soup", type: "Lunch", fromHistory: true,
+    status: "completed", timestamp: "2026-02-01T10:00:00Z", analysis: { macros: { protein: "16 g" } } };
+  const older = { ...first, mealId: "m2", meal: "Bread", timestamp: "2026-01-01T08:00:00Z" };
+  getMealHistory.mockResolvedValueOnce({ meals: [first], hasMore: true })
+    .mockResolvedValueOnce({ meals: [first], hasMore: true })
+    .mockResolvedValueOnce({ meals: [older], hasMore: false });
+  const view = render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.change(picker(), { target: { value: one.id } });
+  await screen.findByText("Lentil soup");
+  view.unmount();
+  render(<App />);
+  await screen.findByText("16 g");
+  fireEvent.click(screen.getByText("Load older meals"));
+  await screen.findByRole("option", {name: /Bread/});
+  expect(getMealHistory).toHaveBeenLastCalledWith(one.id, expect.objectContaining({offset: 1}));
+  fireEvent.change(screen.getByRole("combobox", { name: /Meal journal/ }), {target:{value:"m2"}});
+  expect(screen.getByText("Bread")).toBeInTheDocument();
+  fireEvent.change(picker(), {target: {value:two.id}});
+  await screen.findByText("No saved meals yet");
+  expect(screen.queryByText("Bread")).not.toBeInTheDocument();
+  expect(logMeal).not.toHaveBeenCalled();
+});
+
+test("retries history failures without resubmitting meals", async () => {
+  getMealHistory.mockRejectedValueOnce(new Error("offline"));
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.change(picker(), { target: { value: one.id } });
+  fireEvent.click(await screen.findByText("Retry history"));
+  await screen.findByText("No saved meals yet");
+  expect(logMeal).not.toHaveBeenCalled();
 });

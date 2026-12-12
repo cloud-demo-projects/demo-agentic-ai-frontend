@@ -1,10 +1,12 @@
 import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import { logMeal } from "../api/mealApi";
+import useMealHistory from "./useMealHistory";
 import MealReview from "./MealReview";
 import bowl from "./bowl.svg";
 
 const issues = {
+  review_storage: "Analysis saved. Full coaching details may be unavailable after refresh.",
   ai_request: "The AI service could not complete the request.",
   ai_rate_limit: "The AI service reached its request limit.",
   ai_response: "The AI response was missing or could not be validated.",
@@ -14,6 +16,7 @@ const issues = {
 };
 
 function mealMessage(entry) {
+  if (entry.fromHistory) return entry.analysis ? "Saved meal and analysis" : "Saved meal · No analysis on file";
   if (entry.status === "completed") return "Meal saved and analyzed.";
   const detail = issues[entry.issue] || (entry.status === "analysis_unavailable"
     ? "AI analysis is unavailable." : "The follow-up processing did not finish.");
@@ -89,9 +92,9 @@ function LoggingTips() {
 function EmptyJournal() {
   return <section className="panel journal">
     <h2><i className="bi bi-journal-text" /> Meal journal <span>0</span></h2>
-    <small>Only meals logged on this page since the last refresh.</small>
+    <small>Saved meals for the selected profile.</small>
     <div className="blank"><i className="bi bi-fork-knife" />
-      <h3>No meals logged here yet</h3><p>Your meal details and estimates will appear here.</p>
+      <h3>No saved meals yet</h3><p>Your meal details and estimates will appear here.</p>
     </div>
   </section>;
 }
@@ -111,9 +114,10 @@ function Trends({ latest }) {
   </section>;
 }
 
-export default function Dashboard({ user, entries, onSave, page }) {
+export default function Dashboard({ user, entries: sessionEntries, onSave, page }) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
+  const { entries, loading, error, hasMore, loadMore } = useMealHistory(user?.id, sessionEntries);
   const latest = entries[0];
   const name = user?.display_name?.trim().split(/\s+/)[0];
   function start() {
@@ -128,6 +132,10 @@ export default function Dashboard({ user, entries, onSave, page }) {
       <h1>{page === "Trends" ? "Trends" : name ? "Welcome, " + name : "Your dashboard"}</h1>
       <span><i className="bi bi-calendar3" /> {new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})}</span>
     </div>
+    {loading && <p aria-live="polite">Loading saved meals…</p>}
+    {error && <div className="alert alert-warning" role="alert">
+      Could not load saved meals. <button className="plain" onClick={loadMore}>Retry history</button>
+    </div>}
     {page === "Trends" ? <Trends latest={latest} /> : latest ? (
       <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} />
     ) : <>
@@ -140,8 +148,10 @@ export default function Dashboard({ user, entries, onSave, page }) {
           {prompt && !user && <div role="status">Select or create a profile above to start.</div>}
         </div>
       </section>
-      <div className="panels"><EmptyJournal /><LoggingTips /></div>
+      {!loading && !error && <div className="panels"><EmptyJournal /><LoggingTips /></div>}
     </>}
+    {page === "Overview" && hasMore && !loading && !error &&
+      <button className="action mt-3" onClick={loadMore}>Load older meals</button>}
     {open && user && <MealForm user={user} onSave={onSave} close={() => setOpen(false)} />}
   </>;
 }

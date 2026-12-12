@@ -77,11 +77,11 @@ export default function MealReview({ entries, onLog, mealMessage }) {
   return <div className="meal-review">
     <section className="journal-bar" aria-label="Meal journal">
       <div>
-        <label htmlFor="journal-choice"><i className="bi bi-journal-text" /> Meal journal · This session</label>
+        <label htmlFor="journal-choice"><i className="bi bi-journal-text" /> Meal journal · Saved meals</label>
         <select id="journal-choice" className="form-select" value={current.mealId}
           onChange={event => setSelectedId(event.target.value)}>
-          {entries.map((entry, index) => <option key={entry.mealId} value={entry.mealId}>
-            {entries.length - index}. {entry.type} · {entry.meal}
+          {entries.map(entry => <option key={entry.mealId} value={entry.mealId}>
+            {entry.timestamp && new Date(entry.timestamp).toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"})} · {entry.type} · {entry.meal}
           </option>)}
         </select>
       </div>
@@ -95,6 +95,6 @@ export default function MealReview({ entries, onLog, mealMessage }) {
         <Guidance entry={current} />
       </div>
     </div>
-    <p className="mt-3"><small>Refreshing clears this session’s journal view. Saved meals stay in your account.</small></p>
+    {current.fromHistory && current.analysis && !current.coaching && <p className="mt-3"><small>Only the original saved estimates are available for this meal.</small></p>}
   </div>;
 }

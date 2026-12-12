@@ -12,3 +12,21 @@ export async function logMeal({ userId, mealText, mealType }, { signal } = {}) {
   }
   return result;
 }
+
+export async function getMealHistory(userId, { limit = 20, offset = 0, signal } = {}) {
+  const page = await apiClient.get("/users/" + encodeURIComponent(userId) + "/meals", {
+    params: { limit, offset }, signal,
+  });
+  if (!Array.isArray(page.meals) || typeof page.hasMore !== "boolean" ||
+      page.meals.some(meal => !meal?.mealId || meal.userId !== userId)) {
+    throw new ApiError("Invalid history for this profile.", 200, "INVALID_RESPONSE");
+  }
+  return {
+    hasMore: page.hasMore,
+    meals: page.meals.map(meal => ({
+      ...meal,
+      type: meal.mealType ? meal.mealType[0].toUpperCase() + meal.mealType.slice(1) : "Meal",
+      fromHistory: true,
+    })),
+  };
+}

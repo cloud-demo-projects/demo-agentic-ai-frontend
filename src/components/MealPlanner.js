@@ -80,7 +80,7 @@ function Journal({ id }) {
 
 export default function MealPlanner({ user }) {
   return <>
-    <div className="page-title"><h1>Meal planner</h1></div>
+    <div className="page-title"><h1>Meal Ideas</h1></div>
     {user ? <div key={user.id}>
       <p>Planning for {user.display_name || user.email}. Use test data only.</p>
       <div className="panels planner">

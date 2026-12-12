@@ -104,13 +104,13 @@ test("logs a meal for the selected profile and isolates its journal", async () =
   expect(screen.getByText("Your meal average")).toBeInTheDocument();
 });
 
-test("shows the trends empty state and shows only meal planning in Tools", async () => {
+test("shows the trends empty state and opens Meal Ideas", async () => {
   render(<App />);
   await screen.findByText(two.email);
   fireEvent.click(screen.getByText("Trends"));
   expect(screen.getByText(/Select a profile above to see meal trends/)).toBeInTheDocument();
-  fireEvent.click(screen.getByText("Tools"));
-  expect(screen.getByText("Meal planner")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Meal Ideas" }));
+  expect(screen.getByRole("heading", { name: "Meal Ideas" })).toBeInTheDocument();
   expect(screen.queryByText("Analyze Photo")).not.toBeInTheDocument();
 });
 

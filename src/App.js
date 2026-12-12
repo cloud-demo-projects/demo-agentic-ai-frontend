@@ -9,7 +9,7 @@ import Dashboard from "./components/Dashboard";
 import MealPlanner from "./components/MealPlanner";
 import "./App.css";
 
-const pages = ["Overview", "Foods", "Trends", "Glucose", "Tools"];
+const pages = ["Overview", "Foods", "Trends", "Glucose", "Meal Ideas"];
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -50,7 +50,7 @@ export default function App() {
       {page === "Glucose" ? <Glucose key={meal?.mealId || "all"} user={user} meal={meal}
         onAll={() => navigate("Glucose")} onOverview={() => navigate("Overview")} /> :
         page === "Trends" ? <Trends user={user} onOverview={() => setPage("Overview")} /> :
-        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <MealPlanner user={user} /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
+        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Meal Ideas" ? <MealPlanner user={user} /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
     </main>
   </>;
 }

@@ -1,0 +1,48 @@
+.trends > p { color:var(--muted); margin:6px 0; }
+.trends .page-title { flex-direction:row; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+.range-picker { display:flex; background:#e5eee4; border-radius:14px; padding:4px; }
+.range-picker button { background:none; border:none; color:var(--green); border-radius:11px; font-size:14px; font-weight:600; padding:10px 16px; }
+.range-picker button[aria-pressed=true] { background:var(--green); color:white; }
+.trend-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:24px 0; }
+.trend-summary > div { background:#e7f1df; border-radius:18px; padding:22px; }
+.trend-summary > div:first-child { background:var(--green); color:white; }
+.trend-summary > div:last-child { background:#fff1d6; }
+.trend-summary dt { font-weight:600; }
+.trend-summary dd { font-size:32px; font-weight:700; margin:5px 0; }
+.trend-summary small { color:inherit; }
+.chart-head,.chart-head label,.day-detail,.trend-row { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+.chart-head label { color:var(--muted); font-size:14px; }
+.chart-head select { width:auto; }
+.daily-plot { height:180px; margin:34px 30px 54px 38px; position:relative; color:var(--green); }
+.daily-plot svg,.plot-target { position:absolute; inset:0; width:100%; height:100%; }
+.plot-target { cursor:crosshair; height:calc(100% + 24px); top:-12px; }
+.daily-plot small { position:absolute; top:calc(100% + 16px); transform:translateX(-50%); white-space:nowrap; }
+.gridline { position:absolute; left:0; width:100%; border-top:1px dashed #cfdcd3; }
+.gridline b { position:absolute; top:0; transform:translateY(-50%); left:-29px; font-size:14px; }
+.day-guide { position:absolute; height:100%; border-left:1px solid #87aa96; }
+.daily-dot { position:absolute; transform:translate(-50%,-50%); width:10px; height:10px; border-radius:50%; border:2px solid white; background:var(--green); }
+.daily-dot.dense { width:5px; height:5px; border:none; }
+.daily-dot.chosen { width:14px; height:14px; background:#def69e; border:3px solid var(--green); z-index:1; pointer-events:none; }
+.day-detail { background:#f0f5eb; padding:14px 18px; border-radius:12px; font-size:15px; }
+.trend-row { margin-top:20px; font-size:15px; }
+.trend-row > div:first-child { text-transform:capitalize; }
+.rail { width:100%; background:#edf2ed; height:10px; border-radius:10px; overflow:hidden; }
+.rail span { display:block; height:100%; background:#357761; border-radius:10px; }
+.rail.medium span { background:#d99631; }
+.rail.high span { background:#cd6643; }
+.trends .blank { margin-top:24px; padding:36px 20px; }
+@media(max-width:720px) {
+  .trend-summary { gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .trend-summary > div { padding:14px; }
+  .trend-summary > div:last-child { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; }
+  .trend-summary dt { font-size:14px; }
+  .trend-summary dd { font-size:24px; }
+  .trend-summary small { font-size:13px; }
+  .range-picker button { padding:10px 12px; }
+  .daily-plot { margin-inline:24px; }
+  .daily-plot small { font-size:11px; }
+  .gridline b { left:-19px; }
+  .day-detail { font-size:13px; padding:12px; }
+  .day-detail span { order:3; width:100%; }
+  .daily-dot:not(.chosen) { width:6px; height:6px; border:none; }
+}

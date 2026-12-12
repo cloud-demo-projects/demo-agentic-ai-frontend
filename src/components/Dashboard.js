@@ -99,22 +99,7 @@ function EmptyJournal() {
   </section>;
 }
 
-function Trends({ latest }) {
-  const trend = latest?.coaching?.trend;
-  const patterns = latest?.patterns;
-  return <section className="panel">
-    <h2><i className="bi bi-graph-up" /> Estimated meal impact</h2>
-    {patterns?.avgImpactScore != null ?
-      <p className="mt-3">Recent average {patterns.avgImpactScore}/3 · {patterns.highImpactCount} high-impact estimates in up to 10 meals.</p> :
-      <p className="mt-3">Log a meal to load recent estimates for this profile.</p>}
-    {trend ? [["Earlier three",trend.earlierAverage],["Recent three",trend.recentAverage]].map(([label,value]) =>
-      <div className="trend" key={label}>{label}<meter min="0" max="3" value={value} aria-label={label} />{value}/3</div>) :
-      <p>Trend comparisons need six scored meals before the latest entry.</p>}
-    <small>AI estimates use a 1–3 scale. No glucose measurements are used.</small>
-  </section>;
-}
-
-export default function Dashboard({ user, entries: sessionEntries, onSave, page }) {
+export default function Dashboard({ user, entries: sessionEntries, onSave }) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
   const { entries, loading, error, hasMore, loadMore } = useMealHistory(user?.id, sessionEntries);
@@ -129,14 +114,14 @@ export default function Dashboard({ user, entries: sessionEntries, onSave, page 
   }
   return <>
     <div className="page-title">
-      <h1>{page === "Trends" ? "Trends" : name ? "Welcome, " + name : "Your dashboard"}</h1>
+      <h1>{name ? "Welcome, " + name : "Your dashboard"}</h1>
       <span><i className="bi bi-calendar3" /> {new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})}</span>
     </div>
     {loading && <p aria-live="polite">Loading saved meals…</p>}
     {error && <div className="alert alert-warning" role="alert">
       Could not load saved meals. <button className="plain" onClick={loadMore}>Retry history</button>
     </div>}
-    {page === "Trends" ? <Trends latest={latest} /> : latest ? (
+    {latest ? (
       <MealReview key={latest.mealId} entries={entries} onLog={start} mealMessage={mealMessage} />
     ) : <>
       <section className="hero">
@@ -150,7 +135,7 @@ export default function Dashboard({ user, entries: sessionEntries, onSave, page 
       </section>
       {!loading && !error && <div className="panels"><EmptyJournal /><LoggingTips /></div>}
     </>}
-    {page === "Overview" && hasMore && !loading && !error &&
+    {hasMore && !loading && !error &&
       <button className="action mt-3" onClick={loadMore}>Load older meals</button>}
     {open && user && <MealForm user={user} onSave={onSave} close={() => setOpen(false)} />}
   </>;

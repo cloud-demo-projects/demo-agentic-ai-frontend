@@ -2,6 +2,7 @@ import { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import UserPicker from "./components/UserPicker";
+import Trends from "./components/Trends";
 import FoodDashboard from "./components/FoodDashboard";
 import Dashboard from "./components/Dashboard";
 import GoalInput from "./components/GoalInput";
@@ -42,11 +43,12 @@ export default function App() {
       </div>
     </header>
     <main className="frame" key={user?.id || "guest"}>
-      {page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <>
+      {page === "Trends" ? <Trends user={user} onOverview={() => setPage("Overview")} /> :
+        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <>
         <h1>Tools</h1>
         <p>Meal planning and photo analysis require the original Health Strategist service.</p>
         <div className="panels"><LegacyTool Form={GoalInput} /><LegacyTool Form={PhotoUpload} /></div>
-      </> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} page={page} />}
+      </> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} />}
     </main>
   </>;
 }

@@ -108,7 +108,7 @@ test("shows the trends empty state and keeps original tools accessible", async (
   render(<App />);
   await screen.findByText(two.email);
   fireEvent.click(screen.getByText("Trends"));
-  expect(screen.getByText(/six scored meals/)).toBeInTheDocument();
+  expect(screen.getByText(/Select a profile above to see meal trends/)).toBeInTheDocument();
   fireEvent.click(screen.getByText("Tools"));
   expect(screen.getByText("Generate Plan")).toBeInTheDocument();
   expect(screen.getByText("Analyze Photo")).toBeInTheDocument();

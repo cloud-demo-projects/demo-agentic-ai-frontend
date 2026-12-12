@@ -3,6 +3,22 @@ import Modal from "react-bootstrap/Modal";
 import { logMeal } from "../api/mealApi";
 import bowl from "./bowl.svg";
 
+const issues = {
+  ai_request: "The AI service could not complete the request.",
+  ai_rate_limit: "The AI service reached its request limit.",
+  ai_response: "The AI response was missing or could not be validated.",
+  analysis_storage: "The estimates are available here, but the database did not confirm saving them.",
+  meal_history: "Analysis saved. Meal history could not be loaded for coaching.",
+  food_patterns: "Analysis saved. The food pattern update did not finish."
+};
+
+function mealMessage(entry) {
+  if (entry.status === "completed") return "Meal saved and analyzed.";
+  const detail = issues[entry.issue] || (entry.status === "analysis_unavailable"
+    ? "AI analysis is unavailable." : "The follow-up processing did not finish.");
+  return "Meal saved. " + detail + " No need to log it again.";
+}
+
 const tips = [
   ["Include portions", "Try “one cup of brown rice, two eggs and half an avocado”. Amounts help your coach estimate the meal."],
   ["Mention preparation", "Include details like grilled, fried or steamed when describing the foods on your plate."],
@@ -81,11 +97,10 @@ function Journal({ entries }) {
     {!entries.length && <div className="blank"><i className="bi bi-fork-knife" />
       <h3>No meals logged here yet</h3><p>Your meal details and estimates will appear here.</p>
     </div>}
-    {entries.map(({ mealId, meal, type, analysis, status, coaching }) => (
+    {entries.map(({ mealId, meal, type, analysis, status, issue, coaching }) => (
       <details key={mealId}>
         <summary><i className={"bi bi-" + icons[type]} /> {type} · {meal}</summary>
-        {status !== "completed" && <p role="status">Meal saved. {status === "analysis_unavailable" ?
-          "AI analysis is unavailable." : "Some processing could not finish."}</p>}
+        {status !== "completed" && <p>{mealMessage({ status, issue })}</p>}
         {analysis && <>
           <p>Estimated impact: {analysis.glycemicImpact}</p>
           <div className="macros">{Object.entries(analysis.macros || {}).map(([name,value]) =>
@@ -139,7 +154,7 @@ export default function Dashboard({ user, entries, onSave, page }) {
           {prompt && !user && <div role="status">Select or create a profile above to start.</div>}
         </div>
       </section>
-      {latest && <p role="status" className="saved"><i className="bi bi-check-circle" /> Meal saved{latest.status === "completed" ? " and analyzed." : ". Analysis or processing was incomplete."}</p>}
+      {latest && <p role="status" className="saved"><i className={latest.status === "completed" ? "bi bi-check-circle" : "bi bi-info-circle"} /> {mealMessage(latest)}</p>}
       <div className="panels"><Journal entries={entries} /><Coach coaching={latest?.coaching} /></div>
     </>}
     {open && user && <MealForm user={user} onSave={onSave} close={() => setOpen(false)} />}

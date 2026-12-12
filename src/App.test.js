@@ -111,3 +111,21 @@ test("shows the trends empty state and keeps original tools accessible", async (
   expect(screen.getByText("Generate Plan")).toBeInTheDocument();
   expect(screen.getByText("Analyze Photo")).toBeInTheDocument();
 });
+
+test.each([
+  ["analysis_unavailable", "ai_response", "could not be validated"],
+  ["processing_incomplete", "analysis_storage", "database did not confirm"],
+  ["processing_incomplete", "food_patterns", "food pattern update"]
+])("explains %s at %s without duplicate saves", async (status, issue, expected) => {
+  logMeal.mockResolvedValue({ mealId: "saved", status, issue });
+  render(<App />);
+  await screen.findByText(two.email);
+  fireEvent.change(picker(), { target: { value: one.id } });
+  fireEvent.click(screen.getByText("Log a meal"));
+  fireEvent.change(screen.getByLabelText("What did you eat?"), { target: { value: "Brown rice" } });
+  fireEvent.click(screen.getByText("Save & analyze"));
+  const notice = await screen.findByRole("status");
+  expect(notice).toHaveTextContent(expected);
+  expect(notice).toHaveTextContent("No need to log it again");
+  expect(logMeal).toHaveBeenCalledTimes(1);
+});

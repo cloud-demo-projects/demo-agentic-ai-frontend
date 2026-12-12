@@ -104,14 +104,14 @@ test("logs a meal for the selected profile and isolates its journal", async () =
   expect(screen.getByText("Your meal average")).toBeInTheDocument();
 });
 
-test("shows the trends empty state and keeps original tools accessible", async () => {
+test("shows the trends empty state and shows only meal planning in Tools", async () => {
   render(<App />);
   await screen.findByText(two.email);
   fireEvent.click(screen.getByText("Trends"));
   expect(screen.getByText(/Select a profile above to see meal trends/)).toBeInTheDocument();
   fireEvent.click(screen.getByText("Tools"));
   expect(screen.getByText("Generate Plan")).toBeInTheDocument();
-  expect(screen.getByText("Analyze Photo")).toBeInTheDocument();
+  expect(screen.queryByText("Analyze Photo")).not.toBeInTheDocument();
 });
 
 test.each([

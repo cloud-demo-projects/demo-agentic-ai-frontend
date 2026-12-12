@@ -7,8 +7,6 @@ import Trends from "./components/Trends";
 import FoodDashboard from "./components/FoodDashboard";
 import Dashboard from "./components/Dashboard";
 import GoalInput from "./components/GoalInput";
-import { MealForm } from "./components/MealForm";
-import PhotoUpload from "./components/PhotoUpload";
 import ResultPanel from "./components/ResultPanel";
 import "./App.css";
 
@@ -23,18 +21,15 @@ function LegacyTool({ Form }) {
   </div>;
 }
 
-function Tools({ user, onSave }) {
-  const [draft, setDraft] = useState("");
+function Tools() {
   return <>
     <h1>Tools</h1>
     <div className="panels">
-      <PhotoUpload onUse={user ? setDraft : undefined} />
       <div>
         <p>Meal planning requires the original Health Strategist service.</p>
         <LegacyTool Form={GoalInput} />
       </div>
     </div>
-    {draft && <MealForm user={user} initialText={draft} close={() => setDraft("")} onSave={onSave} />}
   </>;
 }
 
@@ -77,7 +72,7 @@ export default function App() {
       {page === "Glucose" ? <Glucose key={meal?.mealId || "all"} user={user} meal={meal}
         onAll={() => navigate("Glucose")} onOverview={() => navigate("Overview")} /> :
         page === "Trends" ? <Trends user={user} onOverview={() => setPage("Overview")} /> :
-        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <Tools user={user} onSave={record} /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
+        page === "Foods" ? <FoodDashboard user={user} onOverview={() => setPage("Overview")} /> : page === "Tools" ? <Tools /> : <Dashboard user={user} entries={journal[user?.id] || []} onSave={record} onReadings={showReadings} />}
     </main>
   </>;
 }

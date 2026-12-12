@@ -18,10 +18,10 @@ test("counts all meals, averages only known scores and keeps calendar gaps", () 
   const values = [meal(-14,"high"),meal(-13,"low"),meal(-7,"high"),meal(-6,"medium"),
     meal(-2,null),meal(-1,"unknown"),meal(0,"high","lunch"),meal(0,"low","Dinner"),meal(1,"low")];
   const result = summarize(values, today, 7);
-  expect(result).toMatchObject({total:5,scored:3,average:2,priorAverage:2,priorCount:2,
+  expect(result).toMatchObject({total:5,scored:3,average:5.5,priorAverage:5.5,priorCount:2,
     levels:{low:1,medium:1,high:1}});
-  expect(result.categories[0]).toMatchObject({name:"lunch",count:2,average:2.5});
-  expect(result.days.map(day => day.average)).toEqual([2,null,null,null,null,null,2]);
+  expect(result.categories[0]).toMatchObject({name:"lunch",count:2,average:7.25});
+  expect(result.days.map(day => day.average)).toEqual([5.5,null,null,null,null,null,5.5]);
   expect(result.days[6].total).toBe(2);
 });
 
@@ -40,7 +40,7 @@ test("lets users inspect an unscored day and extend the range", async () => {
   const now = new Date();
   getMealHistory.mockResolvedValue({meals:[meal(0,"high","Dinner",now),meal(-10,"low","Lunch",now)],hasMore:false});
   render(<Trends user={{id:"u"}} />);
-  expect(await screen.findByText("+2.00")).toBeInTheDocument();
+  expect(await screen.findByText("+7.00")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Inspect day"), {target:{value:"0"}});
   expect(screen.getByText("No estimate")).toBeInTheDocument();
   fireEvent.click(screen.getByText("30 days"));
@@ -65,4 +65,10 @@ test("switching profiles aborts the old request", async () => {
   view.rerender(<Trends user={{id:"two"}} />);
   expect(signal.aborted).toBe(true);
   await screen.findByText("No meals in this period");
+});
+
+test("individual scores remain distinct within a band and mix with older meals", () => {
+  const rows = [4,7,10,0,11].map(impactScore => ({...meal(0), analysis:{impactScore}}));
+  const result = summarize([...rows,meal(0,"low")], today, 7);
+  expect(result).toMatchObject({total:6,scored:4,average:5.75,levels:{low:1,medium:2,high:1}});
 });

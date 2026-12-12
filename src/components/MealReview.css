@@ -14,10 +14,13 @@
 .journal-bar select { text-overflow:ellipsis; padding-block:10px; }
 .journal-bar .action { background:#def69e; color:var(--ink); flex:none; }
 .meal-review .panels { align-items:start; margin-top:16px; }
-.macro-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:22px 0; }
+.macro-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:22px 0; }
 .macro-grid div { background:#eef5e5; border-radius:14px; padding:16px; }
+.macro-grid div:first-child { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.macro-grid div:first-child dd { margin:0; }
 .macro-grid div:nth-child(2) { background:#fdf0dc; }
 .macro-grid div:nth-child(3) { background:#e9f2f5; }
+.macro-grid div:nth-child(4) { background:#f4eef9; }
 .macro-grid dt { font-weight:500; font-size:14px; }
 .macro-grid dd { font-size:clamp(18px,2vw,24px); margin:4px 0 0; font-weight:650; }
 .impact-row,.comparison { display:flex; align-items:center; justify-content:space-between; gap:12px; }

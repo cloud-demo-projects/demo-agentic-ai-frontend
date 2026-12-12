@@ -1,3 +1,4 @@
+import { ImpactScale, impactPosition } from "./impactScale";
 import { useEffect, useState } from "react";
 import { getFoodPatterns } from "../api/foodApi";
 import "./FoodDashboard.css";
@@ -53,8 +54,8 @@ function FoodList({ foods }) {
               </small>
             </div>
             <div className="food-gauge">
-              <div aria-hidden="true"><span style={{left: ((averageImpact - 1) * 50) + "%"}} /></div>
-              <strong>{averageImpact} / 3</strong>
+              <div aria-hidden="true"><span style={{left: impactPosition(averageImpact) + "%"}} /></div>
+              <strong>{averageImpact} / 10</strong>
             </div>
           </li>
         ))}
@@ -89,7 +90,8 @@ export default function FoodDashboard({ user, onLog }) {
       {id && <button className="plain" onClick={() => setRevision(value => value + 1)}
         disabled={!foods && !error}><i className="bi bi-arrow-clockwise" /> Refresh foods</button>}
     </div>
-    <p>Average estimated impact by food across scored meals. AI estimates use a scale of 1 (low), 2 (medium) and 3 (high). No glucose readings are used.</p>
+    <p>Average estimated impact by food across scored meals.</p>
+    <ImpactScale />
     {!id ? <p className="panel">Select a profile above to see its food patterns.</p> :
       error ? <p role="alert" className="alert alert-warning">Could not load food patterns. Try Refresh foods.</p> :
       !foods ? <p role="status">Loading foods…</p> :

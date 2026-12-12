@@ -3,6 +3,7 @@ import { getFoodPatterns } from "../api/foodApi";
 import { getMealHistory } from "../api/mealApi";
 import { getReadings } from "../api/glucoseApi";
 import GoalInput from "./GoalInput";
+import { Impact } from "./impactScale";
 import "./MealPlanner.css";
 
 const types = ["Breakfast", "Lunch", "Dinner", "Snack"];
@@ -78,6 +79,10 @@ function Journal({ id, onLog }) {
       <div className="ideas">{ideas.map(entry => <article key={entry.mealId}>
         <small>{new Date(entry.timestamp).toLocaleDateString()}</small>
         <strong>{entry.meal}</strong>
+        <div className="journal-impact">
+          <small>AI-estimated glycemic impact</small>
+          <Impact level={entry.analysis?.glycemicImpact} score={entry.analysis?.impactScore} />
+        </div>
         {entry.readings.map(row => <small key={row.id}>
           {row.context === "pre-meal" ? "Before" : "After"} · {row.value} mg/dL · {new Date(row.recordedAt).toLocaleString()}
         </small>)}

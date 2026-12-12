@@ -48,3 +48,26 @@ test("retains available estimates after incomplete processing", () => {
   expect(screen.getByText(/coaching is unavailable/)).toBeInTheDocument();
   expect(screen.queryByText(/Below your/)).not.toBeInTheDocument();
 });
+
+test("shows calories and fibre with units, including a zero estimate", () => {
+  const macros = {...lunch.analysis.macros, calories:"420 kcal", fibre:0};
+  show([{...lunch, analysis:{...lunch.analysis, macros}}]);
+  expect(screen.getByText("Calories").nextElementSibling).toHaveTextContent(/^420 kcal$/);
+  expect(screen.getByText("Fibre").nextElementSibling).toHaveTextContent(/^0 g$/);
+});
+
+test("older meals show missing estimates without implying zero", () => {
+  show([lunch]);
+  for (const label of ["Calories", "Fibre"]) {
+    expect(screen.getByText(label).nextElementSibling).toHaveTextContent("—");
+  }
+});
+
+test("displays precise scores for meals, ingredients and coaching", () => {
+  show([{...lunch, analysis:{...lunch.analysis, impactScore:6,
+    foods:[{name:"rice",impactScore:8,glycemicImpact:"high"}]},
+    coaching:{...lunch.coaching,scaleMax:10,currentScore:6,baseline:{...lunch.coaching.baseline,average:7.5}}}]);
+  for (const text of ["6/10 · medium","8/10 · high","6/10 vs 7.5/10"]) {
+    expect(screen.getByText(text)).toBeInTheDocument();
+  }
+});

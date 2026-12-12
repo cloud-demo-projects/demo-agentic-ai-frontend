@@ -1,6 +1,5 @@
 import { getMealHistory } from "../api/mealApi";
-
-const scores = new Map([["low", 1], ["medium", 2], ["high", 3]]);
+import { estimate } from "./impactScale";
 
 export function dayStart(date, offset = 0) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
@@ -41,8 +40,7 @@ export function summarize(meals, today, range) {
   for (const meal of meals) {
     if (!meal.timestamp) continue;
     const date = new Date(meal.timestamp);
-    const level = meal.analysis?.glycemicImpact?.trim().toLowerCase();
-    const score = scores.get(level);
+    const { level, score } = estimate(meal.analysis);
     if (date >= previousStart && date < start && score) {
       priorSum += score;
       priorCount++;

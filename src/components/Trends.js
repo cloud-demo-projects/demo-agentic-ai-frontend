@@ -1,10 +1,11 @@
+import { ImpactScale, impactPosition } from "./impactScale";
 import { useEffect, useState } from "react";
 import { dayStart, fetchTrendMeals, summarize } from "./trendData";
 import "./Trends.css";
 
 const format = date => date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const score = value => value == null ? "—" : value.toFixed(2);
-const y = value => 100 - (value - 1) * 50;
+const y = value => 100 - impactPosition(value);
 
 function DailyChart({ days }) {
   const [picked, setPicked] = useState(null);
@@ -24,7 +25,7 @@ function DailyChart({ days }) {
     </div>
     <p>Daily average of scored meals. Gaps indicate days without estimates.</p>
     <div className="daily-plot" aria-hidden="true">
-      {[3, 2, 1].map(value => <span className="gridline" key={value} style={{top:y(value) + "%"}}><b>{value}</b></span>)}
+      {[10, 7, 4, 1].map(value => <span className="gridline" key={value} style={{top:y(value) + "%"}}><b>{value}</b></span>)}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         {days.map((day, i) => day.scored && days[i-1]?.scored ?
           <line key={i} x1={x(i-1)} y1={y(days[i-1].average)} x2={x(i)} y2={y(day.average)}
@@ -43,7 +44,7 @@ function DailyChart({ days }) {
     <div className="day-detail" aria-live="polite">
       <strong>{format(selected.date)}</strong>
       <span>{selected.scored} of {selected.total} meals scored</span>
-      <strong>{selected.scored ? score(selected.average) + " / 3" : "No estimate"}</strong>
+      <strong>{selected.scored ? score(selected.average) + " / 10" : "No estimate"}</strong>
     </div>
   </section>;
 }
@@ -53,7 +54,7 @@ function Summary({ data, range }) {
   return <>
     <dl className="trend-summary">
       <div><dt>Meals logged</dt><dd>{data.total}</dd><small>{data.scored} with estimates</small></div>
-      <div><dt>Average impact</dt><dd>{score(data.average)} <small>/ 3</small></dd><small>Across scored meals</small></div>
+      <div><dt>Average impact</dt><dd>{score(data.average)} <small>/ 10</small></dd><small>Across scored meals</small></div>
       <div><dt>Change in average</dt><dd>{delta == null ? "—" : (delta > 0 ? "+" : "") + score(delta)}</dd>
         <small>{delta == null ? "No previous estimates" : "vs. prior " + range + " days · " + data.priorCount + " scored"}</small></div>
     </dl>
@@ -64,8 +65,8 @@ function Summary({ data, range }) {
         <p>Average estimated impact</p>
         {data.categories.map(item => <div className="trend-row" key={item.name}>
           <div><strong>{item.name}</strong> <small>({item.count})</small></div>
-          <strong>{score(item.average)} / 3</strong>
-          <div className="rail"><span style={{width: item.average / 3 * 100 + "%"}} /></div>
+          <strong>{score(item.average)} / 10</strong>
+          <div className="rail"><span style={{width: item.average / 10 * 100 + "%"}} /></div>
         </div>)}
       </section>
       <section className="panel">
@@ -122,7 +123,7 @@ export default function Trends({ user, onLog }) {
     </div>
     {!user ? <p className="panel">Select a profile above to see meal trends.</p> : <>
       <p>{format(dayStart(today, 1 - range))} – {format(today)} · Local dates, including today</p>
-      <p>AI estimates use a scale of 1 (low), 2 (medium) and 3 (high). No glucose readings are used.</p>
+      <ImpactScale />
       <Period key={user.id + "-" + range + "-" + today.getTime()} userId={user.id} range={range}
         today={today.getTime()} onLog={onLog} />
     </>}

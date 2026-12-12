@@ -15,11 +15,12 @@ test("requires a selected profile before loading foods", () => {
 
 test("supports sorting, repeat filtering and searching", async () => {
   getFoodPatterns.mockResolvedValue([
-    { name:"rice", mealCount:1, averageImpact:3 },
+    { name:"rice", mealCount:1, averageImpact:9 },
     { name:"apple", mealCount:4, averageImpact:1.25 }
   ]);
   render(<FoodDashboard user={profile} />);
   await screen.findByText("apple");
+  expect(screen.getByText("9 / 10")).toBeInTheDocument();
   expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("apple");
   fireEvent.change(screen.getByRole("combobox"), {target:{value:"higher"}});
   expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("rice");

@@ -55,3 +55,24 @@ test("retry preserves the request and identifies an empty history", async () => 
   fireEvent.click(screen.getByText("Suggest a meal"));
   await screen.findByText(/No history yet/);
 });
+
+test("shows AI impact separately from readings and preserves older ratings", async () => {
+  const meal = { type:"Breakfast", timestamp:"2026-01-03T08:00:00Z" };
+  getMealHistory.mockResolvedValue({ meals:[
+    {...meal, mealId:"1", meal:"Toast", analysis:{impactScore:8}},
+    {...meal, mealId:"2", meal:"Eggs", analysis:{glycemicImpact:"low"}},
+    {...meal, mealId:"3", meal:"Oats", analysis:null}
+  ]});
+  getReadings.mockResolvedValue({ readings:[
+    {id:"r", mealId:"1", context:"post-meal", value:108, recordedAt:meal.timestamp}
+  ]});
+  render(<MealPlanner user={user} />);
+  const toast = (await screen.findByText("Toast")).closest("article");
+  expect(toast).toHaveTextContent("AI-estimated glycemic impact");
+  expect(toast).toHaveTextContent("8/10 · high");
+  expect(toast).toHaveTextContent("After · 108 mg/dL");
+  const eggs = screen.getByText("Eggs").closest("article");
+  expect(eggs).toHaveTextContent("low");
+  expect(eggs).not.toHaveTextContent("/10");
+  expect(screen.getByText("Oats").closest("article")).toHaveTextContent("Unknown");
+});

@@ -9,3 +9,4 @@
 .ideas article {padding:12px 0;border-top:1px solid var(--line);}
 .suggestion {background:#edf5e6;border-radius:16px;margin-top:18px;padding:18px;}
 .suggestion h3 {font-size:20px;margin:10px 0;}
+.journal-impact {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:6px 0;}

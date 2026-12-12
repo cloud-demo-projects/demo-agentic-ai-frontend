@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { Impact } from "./impactScale";
 import "./MealReview.css";
 
-const macros = [["protein", "Protein"], ["carbs", "Carbs"], ["fat", "Fat"]];
+const nutrients = [
+  ["calories", "Calories", "kcal"], ["protein", "Protein", "g"],
+  ["carbs", "Carbs", "g"], ["fat", "Fat", "g"], ["fibre", "Fibre", "g"]
+];
 
-function Impact({ level }) {
-  const valid = ["low", "medium", "high"].includes(level);
-  return <span className={"impact " + (valid ? level : "unknown")}>
-    {valid ? level : "Unknown"}
-  </span>;
+function formatAmount(value, unit) {
+  const amount = String(value ?? "").trim();
+  if (!amount || amount.toLowerCase() === "unknown") return "—";
+  return /^\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?$/.test(amount)
+    ? amount + " " + unit : amount;
 }
 
 export function Nutrition({ analysis }) {
@@ -21,13 +25,13 @@ export function Nutrition({ analysis }) {
     <h2><i className="bi bi-pie-chart" /> Nutrition</h2>
     <small>AI estimates for this meal</small>
     <dl className="macro-grid">
-      {macros.map(([key, label]) => <div key={key}>
+      {nutrients.map(([key, label, unit]) => <div key={key}>
         <dt>{label}</dt>
-        <dd>{analysis.macros?.[key] || "—"}</dd>
+        <dd>{formatAmount(analysis.macros?.[key], unit)}</dd>
       </div>)}
     </dl>
     <div className="impact-row"><strong>Estimated glycemic impact</strong>
-      <Impact level={analysis.glycemicImpact} />
+      <Impact level={analysis.glycemicImpact} score={analysis.impactScore} />
     </div>
     {predictedSpike && predictedSpike !== "unknown" &&
       <p>Predicted glucose change: {predictedSpike}</p>}
@@ -36,7 +40,7 @@ export function Nutrition({ analysis }) {
       <h3>Estimated impact by food</h3>
       <ul className="food-list">
         {foods.map(food => <li key={food.name} className="impact-row">
-          {food.name}<Impact level={food.glycemicImpact} />
+          {food.name}<Impact level={food.glycemicImpact} score={food.impactScore} />
         </li>)}
       </ul>
     </>}
@@ -47,13 +51,15 @@ function Guidance({ entry }) {
   const { coaching, analysis, insights = [] } = entry;
   const suggestions = (analysis?.suggestions || []).filter(tip => tip.trim() && tip !== coaching?.nextStep);
   const baseline = coaching?.baseline;
+  const scale = coaching?.scaleMax ?? 3;
   const comparison = { higher: "Above", lower: "Below", similar: "Near" }[baseline?.comparison];
   return <section className="panel coach" aria-label="Coach notes">
     <h2><i className="bi bi-stars" /> Coach notes</h2>
     {coaching ? <>
+      {scale === 3 && <small>Saved coaching uses the original 1–3 scale.</small>}
       {comparison && baseline.count > 0 && <div className="comparison">
         {comparison} your {baseline.mealType || "meal"} average
-        <strong>{coaching.currentScore}/3 vs {baseline.average}/3</strong>
+        <strong>{coaching.currentScore}/{scale} vs {baseline.average}/{scale}</strong>
       </div>}
       <h3>{coaching.nextStep}</h3>
       <p>{coaching.reason}</p>
